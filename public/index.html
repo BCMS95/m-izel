@@ -33,6 +33,9 @@
       --neon-green: #00FF94;
       --neon-pink: #FF2A85;
       --neon-amber: #FFB800;
+      --neon-gold: #FFD700;
+      --neon-silver: #CBD5E1;
+      --neon-bronze: #FF7A2F;
       --neon-text: #F1F5F9;
       --neon-muted: #94A3B8;
 
@@ -300,7 +303,7 @@
     }
 
     .container {
-      max-width: 1200px;
+      max-width: 1240px;
       margin: 20px auto;
       padding: 0 16px;
     }
@@ -822,6 +825,90 @@
       font-size: 0.82rem;
     }
 
+    /* MÉTRICAS DA QUALIDADE (CEP / ESTABILIDADE) */
+    .quality-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+
+    .quality-kpi {
+      background: #0D1424;
+      border: 1px solid var(--neon-border);
+      border-top: 3px solid var(--neon-cyan);
+      border-radius: 6px;
+      padding: 12px 14px;
+    }
+
+    .quality-kpi small {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: var(--neon-muted);
+      letter-spacing: 0.4px;
+    }
+
+    .quality-kpi strong {
+      display: block;
+      font-size: 1.35rem;
+      font-weight: bold;
+      color: #FFFFFF;
+      margin-top: 4px;
+    }
+
+    /* PODIO OURO / PRATA / BRONZE */
+    .podium-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .podium-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .podium-box {
+      background: #0A0F1C;
+      border: 1px solid #243656;
+      border-radius: 6px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .podium-gold { border-left: 4px solid var(--neon-gold); }
+    .podium-silver { border-left: 4px solid var(--neon-silver); }
+    .podium-bronze { border-left: 4px solid var(--neon-bronze); }
+
+    .podium-medal {
+      font-size: 0.72rem;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+    .podium-gold .podium-medal { color: var(--neon-gold); }
+    .podium-silver .podium-medal { color: var(--neon-silver); }
+    .podium-bronze .podium-medal { color: var(--neon-bronze); }
+
+    .podium-name {
+      font-size: 0.84rem;
+      font-weight: bold;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .podium-val {
+      font-size: 0.92rem;
+      font-weight: bold;
+      color: var(--neon-cyan);
+    }
+
     .neon-grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -850,6 +937,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
     .neon-card-title {
@@ -870,6 +958,7 @@
       padding: 3px 8px;
       border-radius: 4px;
       text-transform: uppercase;
+      white-space: nowrap;
     }
 
     .neon-badge-pink {
@@ -881,6 +970,19 @@
       padding: 3px 8px;
       border-radius: 4px;
       text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .neon-badge-gold {
+      background: rgba(255, 215, 0, 0.15);
+      color: var(--neon-gold);
+      border: 1px solid rgba(255, 215, 0, 0.4);
+      font-size: 0.7rem;
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      white-space: nowrap;
     }
 
     .neon-card-body {
@@ -897,7 +999,7 @@
       border-radius: 6px;
       padding: 12px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
       gap: 10px;
       align-items: end;
     }
@@ -941,7 +1043,7 @@
 
     .neon-chart-box {
       position: relative;
-      height: 280px;
+      height: 295px;
       width: 100%;
     }
 
@@ -1154,12 +1256,12 @@ Maria Souza	92998765432	Ana	11/12/2026"
         </div>
       </div>
 
-      <!-- ABA 3: DASHBOARD ESCURO NEON -->
+      <!-- ABA 3: DASHBOARD ESCURO NEON + FERRAMENTAS DA QUALIDADE -->
       <div id="abaDashboard" class="neon-panel hidden">
         <div class="neon-header-row">
           <div class="panel-title-group">
             <span class="neon-accent-bar"></span>
-            <h2 class="neon-title">DASHBOARD NEON • INTELIGÊNCIA DE LEADS</h2>
+            <h2 class="neon-title">DASHBOARD NEON • QUALIDADE & INTELIGÊNCIA DE LEADS</h2>
           </div>
 
           <div class="export-controls">
@@ -1209,15 +1311,63 @@ Maria Souza	92998765432	Ana	11/12/2026"
             </div>
           </div>
 
-          <!-- GRADE COM RANKING EM BARRA VERTICAL E LEVANTAMENTO DOS DIAS -->
+          <!-- FAIXA DE INDICADORES DA QUALIDADE (CEP / ESTABILIDADE) -->
+          <div class="quality-strip">
+            <div class="quality-kpi">
+              <small>MÉDIA DIÁRIA (X̄)</small>
+              <strong id="cepMedia">0.0</strong>
+            </div>
+            <div class="quality-kpi">
+              <small>DESVIO PADRÃO (σ)</small>
+              <strong id="cepDesvio">0.0</strong>
+            </div>
+            <div class="quality-kpi">
+              <small>LIM. SUPERIOR CONTROLE (LSC)</small>
+              <strong id="cepLsc" style="color: var(--neon-pink);">0.0</strong>
+            </div>
+            <div class="quality-kpi">
+              <small>LIM. INFERIOR CONTROLE (LIC)</small>
+              <strong id="cepLic" style="color: var(--neon-cyan);">0.0</strong>
+            </div>
+            <div class="quality-kpi">
+              <small>PICO NO PERÍODO</small>
+              <strong id="cepPico" style="color: var(--neon-green);">0</strong>
+            </div>
+          </div>
+
+          <!-- LINHA 1: RANKING OURO/PRATA/BRONZE (BARRA VERTICAL) + HISTOGRAMA DE PICOS -->
           <div class="neon-grid-2">
-            <!-- RANKING POR CONSULTOR (BARRA VERTICAL) -->
+            <!-- RANKING POR CONSULTOR (OURO, PRATA, BRONZE + VALORES NO TOPO) -->
             <div class="neon-card">
               <div class="neon-card-head">
-                <h3 class="neon-card-title">Ranking por Consultor (Barra Vertical)</h3>
-                <span class="neon-badge-cyan">Vertical</span>
+                <h3 class="neon-card-title">Ranking Consultores (Ouro • Prata • Bronze)</h3>
+                <span class="neon-badge-gold">1º • 2º • 3º</span>
               </div>
               <div class="neon-card-body">
+                <div class="podium-strip">
+                  <div class="podium-box podium-gold">
+                    <div style="min-width:0;">
+                      <div class="podium-medal">🥇 1º OURO</div>
+                      <div id="podOuroNome" class="podium-name">-</div>
+                    </div>
+                    <div id="podOuroQtd" class="podium-val">0</div>
+                  </div>
+                  <div class="podium-box podium-silver">
+                    <div style="min-width:0;">
+                      <div class="podium-medal">🥈 2º PRATA</div>
+                      <div id="podPrataNome" class="podium-name">-</div>
+                    </div>
+                    <div id="podPrataQtd" class="podium-val">0</div>
+                  </div>
+                  <div class="podium-box podium-bronze">
+                    <div style="min-width:0;">
+                      <div class="podium-medal">🥉 3º BRONZE</div>
+                      <div id="podBronzeNome" class="podium-name">-</div>
+                    </div>
+                    <div id="podBronzeQtd" class="podium-val">0</div>
+                  </div>
+                </div>
+
                 <div class="neon-filters">
                   <div>
                     <label for="rankInicio">Data Inicial</label>
@@ -1246,35 +1396,64 @@ Maria Souza	92998765432	Ana	11/12/2026"
               </div>
             </div>
 
-            <!-- LEVANTAMENTO DOS DIAS -->
+            <!-- HISTOGRAMA DE FREQUÊNCIA / PICOS (DIAS, SEMANAS, MESES) -->
             <div class="neon-card">
               <div class="neon-card-head">
-                <h3 class="neon-card-title">Levantamento dos Dias</h3>
-                <span class="neon-badge-pink">Cronologia</span>
+                <h3 class="neon-card-title">Histograma de Distribuição & Picos</h3>
+                <span class="neon-badge-cyan">Histograma</span>
               </div>
               <div class="neon-card-body">
                 <div class="neon-filters">
                   <div>
-                    <label for="diasConsultor">Consultor</label>
-                    <select id="diasConsultor" onchange="atualizarDashboard()">
+                    <label for="histAgrupamento">Agrupar Picos Por</label>
+                    <select id="histAgrupamento" onchange="atualizarDashboard()">
+                      <option value="DIA">Dias (Cronológico)</option>
+                      <option value="SEMANA">Semanas do Ano</option>
+                      <option value="MES">Meses</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="histConsultor">Consultor</label>
+                    <select id="histConsultor" onchange="atualizarDashboard()">
                       <option value="">Todos</option>
                     </select>
                   </div>
                   <div>
-                    <label for="diasInicio">De</label>
-                    <input type="date" id="diasInicio" onchange="atualizarDashboard()" />
-                  </div>
-                  <div>
-                    <label for="diasFim">Até</label>
-                    <input type="date" id="diasFim" onchange="atualizarDashboard()" />
-                  </div>
-                  <div>
-                    <button class="btn-neon-reset" onclick="resetarDias()">Limpar</button>
+                    <button class="btn-neon-reset" onclick="resetarHistograma()">Limpar</button>
                   </div>
                 </div>
 
                 <div class="neon-chart-box">
-                  <canvas id="graficoLevantamentoDias"></canvas>
+                  <canvas id="graficoHistograma"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LINHA 2: FERRAMENTAS DA QUALIDADE — DIAGRAMA DE PARETO (80/20) + GRÁFICO DE CONTROLE (CEP) -->
+          <div class="neon-grid-2">
+            <!-- DIAGRAMA DE PARETO (80/20) -->
+            <div class="neon-card">
+              <div class="neon-card-head">
+                <h3 class="neon-card-title">Diagrama de Pareto (80/20 por Consultor)</h3>
+                <span class="neon-badge-gold">80 / 20</span>
+              </div>
+              <div class="neon-card-body">
+                <div class="neon-chart-box">
+                  <canvas id="graficoPareto"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- GRÁFICO DE CONTROLE ESTATÍSTICO DE PROCESSO (CEP / X-BARRA) -->
+            <div class="neon-card">
+              <div class="neon-card-head">
+                <h3 class="neon-card-title">Gráfico de Controle Estatístico (CEP Diário)</h3>
+                <span class="neon-badge-pink">CEP • ±3σ</span>
+              </div>
+              <div class="neon-card-body">
+                <div class="neon-chart-box">
+                  <canvas id="graficoControleCep"></canvas>
                 </div>
               </div>
             </div>
@@ -1397,7 +1576,43 @@ Maria Souza	92998765432	Ana	11/12/2026"
     let lotePendente = [];
     let modoDestaque = 'TOTAL';
     let chartRankingVertical = null;
-    let chartLevantamentoDias = null;
+    let chartHistograma = null;
+    let chartPareto = null;
+    let chartControleCep = null;
+
+    /* Plugin Chart.js para desenhar valores numéricos acima das barras */
+    const pluginValoresNoTopo = {
+      id: 'pluginValoresNoTopo',
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        chart.data.datasets.forEach((dataset, datasetIndex) => {
+          if (dataset.type === 'line' || dataset.showValue === false) return;
+          const meta = chart.getDatasetMeta(datasetIndex);
+          if (!meta || meta.hidden) return;
+
+          ctx.save();
+          ctx.font = 'bold 12px Arial';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+
+          meta.data.forEach((barElement, index) => {
+            const val = dataset.data[index];
+            if (val === undefined || val === null || val === 0) return;
+            const { x, y } = barElement.tooltipPosition();
+            ctx.fillStyle = '#070B14';
+            ctx.strokeStyle = '#070B14';
+            ctx.lineWidth = 3;
+            ctx.strokeText(String(val), x, y - 5);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillText(String(val), x, y - 5);
+          });
+
+          ctx.restore();
+        });
+      }
+    };
+
+    Chart.register(pluginValoresNoTopo);
 
     function obterHoraAtual() {
       return new Date().toLocaleTimeString('pt-BR', { hour12: false });
@@ -1437,6 +1652,19 @@ Maria Souza	92998765432	Ana	11/12/2026"
       const brMatch = str.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
       if (brMatch) return `${brMatch[3]}-${brMatch[2]}-${brMatch[1]}`;
       return '';
+    }
+
+    function obterChaveSemana(dataIso) {
+      const [y, m, d] = dataIso.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      const diaNum = dt.getUTCDay() || 7;
+      dt.setUTCDate(dt.getUTCDate() + 4 - diaNum);
+      const inicioAno = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+      const semana = Math.ceil((((dt - inicioAno) / 86400000) + 1) / 7);
+      return {
+        chave: `${dt.getUTCFullYear()}-S${String(semana).padStart(2, '0')}`,
+        rotulo: `Sem ${String(semana).padStart(2, '0')}/${String(dt.getUTCFullYear()).slice(-2)}`
+      };
     }
 
     function fazerLogin() {
@@ -1811,7 +2039,7 @@ Maria Souza	92998765432	Ana	11/12/2026"
       });
 
       const ordenados = Array.from(nomesSet).sort((a, b) => a.localeCompare(b, 'pt-BR'));
-      const sel = document.getElementById('diasConsultor');
+      const sel = document.getElementById('histConsultor');
       if (!sel) return;
       const atual = sel.value;
       sel.innerHTML = '<option value="">Todos</option>';
@@ -1890,7 +2118,7 @@ Maria Souza	92998765432	Ana	11/12/2026"
       });
     }
 
-    /* ================= PERÍODO & DASHBOARD NEON ================= */
+    /* ================= PERÍODO, RANKING OURO/PRATA/BRONZE & QUALIDADE ================= */
     function filtrarPorPeriodo(lista, periodo) {
       if (!periodo || periodo === 'TODOS') return lista;
 
@@ -1955,10 +2183,9 @@ Maria Souza	92998765432	Ana	11/12/2026"
       atualizarDashboard();
     }
 
-    function resetarDias() {
-      document.getElementById('diasConsultor').value = '';
-      document.getElementById('diasInicio').value = '';
-      document.getElementById('diasFim').value = '';
+    function resetarHistograma() {
+      document.getElementById('histAgrupamento').value = 'DIA';
+      document.getElementById('histConsultor').value = '';
       atualizarDashboard();
     }
 
@@ -1975,6 +2202,7 @@ Maria Souza	92998765432	Ana	11/12/2026"
       document.getElementById('dashPeriodoResumo').textContent =
         `${rotulos[periodoGlobal]} • ${basePeriodo.length} lead(s)`;
 
+      // 1. DESTAQUE
       const hojeIso = obterDataHojeIso();
       let qtdDestaque = basePeriodo.length;
       let descDestaque = `Período: ${rotulos[periodoGlobal]} (${basePeriodo.length} registros)`;
@@ -1991,6 +2219,7 @@ Maria Souza	92998765432	Ana	11/12/2026"
       document.getElementById('dashDestaqueNumero').textContent = qtdDestaque;
       document.getElementById('dashDestaqueDescricao').textContent = descDestaque;
 
+      // 2. RANKING POR CONSULTOR + PODIO OURO / PRATA / BRONZE
       const rIni = document.getElementById('rankInicio').value;
       const rFim = document.getElementById('rankFim').value;
       const rOrd = document.getElementById('rankOrdem').value;
@@ -2002,45 +2231,122 @@ Maria Souza	92998765432	Ana	11/12/2026"
         mapaConsultores[nome] = (mapaConsultores[nome] || 0) + 1;
       });
 
-      let arrRank = Object.entries(mapaConsultores).map(([nome, qtd]) => ({ nome, qtd }));
+      const ordenadoPorVolume = Object.entries(mapaConsultores)
+        .map(([nome, qtd]) => ({ nome, qtd }))
+        .sort((a, b) => b.qtd - a.qtd);
+
+      document.getElementById('podOuroNome').textContent = ordenadoPorVolume[0]?.nome || '-';
+      document.getElementById('podOuroQtd').textContent = ordenadoPorVolume[0]?.qtd ?? 0;
+      document.getElementById('podPrataNome').textContent = ordenadoPorVolume[1]?.nome || '-';
+      document.getElementById('podPrataQtd').textContent = ordenadoPorVolume[1]?.qtd ?? 0;
+      document.getElementById('podBronzeNome').textContent = ordenadoPorVolume[2]?.nome || '-';
+      document.getElementById('podBronzeQtd').textContent = ordenadoPorVolume[2]?.qtd ?? 0;
+
+      const medalMap = {};
+      ordenadoPorVolume.forEach((item, idx) => {
+        medalMap[item.nome] = idx === 0 ? 'OURO' : idx === 1 ? 'PRATA' : idx === 2 ? 'BRONZE' : 'PADRAO';
+      });
+
+      const arrRank = [...ordenadoPorVolume];
       if (rOrd === 'asc') arrRank.sort((a, b) => a.qtd - b.qtd);
       else if (rOrd === 'alpha') arrRank.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-      else arrRank.sort((a, b) => b.qtd - a.qtd);
 
-      renderizarGraficoRankingVertical(arrRank);
+      renderizarGraficoRankingVertical(arrRank, medalMap);
 
-      const dCons = document.getElementById('diasConsultor').value;
-      const dIni = document.getElementById('diasInicio').value;
-      const dFim = document.getElementById('diasFim').value;
-      const dadosDias = filtrarIntervalo(basePeriodo, dIni, dFim, dCons);
+      // 3. HISTOGRAMA DE DISTRIBUIÇÃO & PICOS (DIAS / SEMANAS / MESES)
+      const histAgrup = document.getElementById('histAgrupamento').value;
+      const histCons = document.getElementById('histConsultor').value;
+      const dadosHist = histCons
+        ? basePeriodo.filter(r => extrairNomeEHora(r.consultor).consultorLimpo === histCons)
+        : basePeriodo;
 
+      const gruposHist = new Map();
+      dadosHist.forEach(item => {
+        if (!item.data_registro) return;
+        let chave = item.data_registro;
+        let rotulo = item.data_registro.split('-').reverse().join('/');
+
+        if (histAgrup === 'MES') {
+          chave = item.data_registro.slice(0, 7);
+          const [anoM, mesM] = chave.split('-');
+          rotulo = `${mesM}/${anoM}`;
+        } else if (histAgrup === 'SEMANA') {
+          const semObj = obterChaveSemana(item.data_registro);
+          chave = semObj.chave;
+          rotulo = semObj.rotulo;
+        }
+
+        const atual = gruposHist.get(chave) || { chave, rotulo, qtd: 0 };
+        atual.qtd += 1;
+        gruposHist.set(chave, atual);
+      });
+
+      const arrHist = Array.from(gruposHist.values()).sort((a, b) => a.chave.localeCompare(b.chave));
+      renderizarGraficoHistograma(arrHist);
+
+      // 4. DIAGRAMA DE PARETO (80/20)
+      renderizarGraficoPareto(ordenadoPorVolume);
+
+      // 5. GRÁFICO DE CONTROLE ESTATÍSTICO DE PROCESSO (CEP DIÁRIO) & INDICADORES
       const mapaDias = {};
-      dadosDias.forEach(item => {
+      basePeriodo.forEach(item => {
         if (!item.data_registro) return;
         mapaDias[item.data_registro] = (mapaDias[item.data_registro] || 0) + 1;
       });
-
       const datasOrd = Object.keys(mapaDias).sort((a, b) => a.localeCompare(b));
-      renderizarGraficoDias(
-        datasOrd.map(d => d.split('-').reverse().join('/')),
-        datasOrd.map(d => mapaDias[d])
-      );
+      const valoresDias = datasOrd.map(d => mapaDias[d]);
+      const labelsDias = datasOrd.map(d => d.split('-').reverse().join('/'));
+
+      atualizarMetricasQualidade(valoresDias);
+      renderizarGraficoControleCep(labelsDias, valoresDias);
     }
 
-    function renderizarGraficoRankingVertical(arrRank) {
+    function atualizarMetricasQualidade(valores) {
+      if (!valores.length) {
+        document.getElementById('cepMedia').textContent = '0.0';
+        document.getElementById('cepDesvio').textContent = '0.0';
+        document.getElementById('cepLsc').textContent = '0.0';
+        document.getElementById('cepLic').textContent = '0.0';
+        document.getElementById('cepPico').textContent = '0';
+        return;
+      }
+
+      const n = valores.length;
+      const soma = valores.reduce((acc, v) => acc + v, 0);
+      const media = soma / n;
+      const variancia = valores.reduce((acc, v) => acc + Math.pow(v - media, 2), 0) / n;
+      const desvio = Math.sqrt(variancia);
+      const lsc = media + 3 * desvio;
+      const lic = Math.max(0, media - 3 * desvio);
+      const pico = Math.max(...valores);
+
+      document.getElementById('cepMedia').textContent = media.toFixed(1);
+      document.getElementById('cepDesvio').textContent = desvio.toFixed(1);
+      document.getElementById('cepLsc').textContent = lsc.toFixed(1);
+      document.getElementById('cepLic').textContent = lic.toFixed(1);
+      document.getElementById('cepPico').textContent = String(pico);
+    }
+
+    function renderizarGraficoRankingVertical(arrRank, medalMap) {
       const ctx = document.getElementById('graficoRankingVertical').getContext('2d');
       if (chartRankingVertical) chartRankingVertical.destroy();
+
+      const cores = arrRank.map(r => {
+        const tier = medalMap[r.nome];
+        if (tier === 'OURO') return '#FFD700';
+        if (tier === 'PRATA') return '#CBD5E1';
+        if (tier === 'BRONZE') return '#FF7A2F';
+        return '#00F0FF';
+      });
 
       chartRankingVertical = new Chart(ctx, {
         type: 'bar',
         data: {
           labels: arrRank.map(r => r.nome),
           datasets: [{
-            label: 'Leads por Consultor',
+            label: 'Leads (Ouro / Prata / Bronze)',
             data: arrRank.map(r => r.qtd),
-            backgroundColor: arrRank.map((_, i) =>
-              i === 0 ? '#00F0FF' : i === 1 ? '#00FF94' : '#FF2A85'
-            ),
+            backgroundColor: cores,
             borderRadius: 4,
             maxBarThickness: 46
           }]
@@ -2048,6 +2354,7 @@ Maria Souza	92998765432	Ana	11/12/2026"
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { top: 20 } },
           plugins: {
             legend: {
               labels: { color: '#F1F5F9', font: { family: 'Arial', weight: 'bold' } }
@@ -2068,26 +2375,180 @@ Maria Souza	92998765432	Ana	11/12/2026"
       });
     }
 
-    function renderizarGraficoDias(labels, valores) {
-      const ctx = document.getElementById('graficoLevantamentoDias').getContext('2d');
-      if (chartLevantamentoDias) chartLevantamentoDias.destroy();
+    function renderizarGraficoHistograma(arrHist) {
+      const ctx = document.getElementById('graficoHistograma').getContext('2d');
+      if (chartHistograma) chartHistograma.destroy();
 
-      chartLevantamentoDias = new Chart(ctx, {
+      const maxVal = arrHist.reduce((m, item) => Math.max(m, item.qtd), 0);
+      const cores = arrHist.map(item =>
+        item.qtd === maxVal && maxVal > 0 ? '#00FF94' : '#00F0FF'
+      );
+
+      chartHistograma = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: arrHist.map(h => h.rotulo),
+          datasets: [{
+            label: 'Frequência / Picos de Leads',
+            data: arrHist.map(h => h.qtd),
+            backgroundColor: cores,
+            borderRadius: 3,
+            barPercentage: 0.92,
+            categoryPercentage: 0.94
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 20 } },
+          plugins: {
+            legend: {
+              labels: { color: '#F1F5F9', font: { family: 'Arial', weight: 'bold' } }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#F1F5F9', font: { family: 'Arial', weight: 'bold' } },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { precision: 0, color: '#94A3B8', font: { family: 'Arial', weight: 'bold' } },
+              grid: { color: 'rgba(148, 163, 184, 0.14)' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderizarGraficoPareto(ordenadoPorVolume) {
+      const ctx = document.getElementById('graficoPareto').getContext('2d');
+      if (chartPareto) chartPareto.destroy();
+
+      const total = ordenadoPorVolume.reduce((acc, item) => acc + item.qtd, 0) || 1;
+      let acumulado = 0;
+      const percentuais = ordenadoPorVolume.map(item => {
+        acumulado += item.qtd;
+        return Number(((acumulado / total) * 100).toFixed(1));
+      });
+
+      chartPareto = new Chart(ctx, {
+        data: {
+          labels: ordenadoPorVolume.map(i => i.nome),
+          datasets: [
+            {
+              type: 'bar',
+              label: 'Leads (Pareto)',
+              data: ordenadoPorVolume.map(i => i.qtd),
+              backgroundColor: 'rgba(0, 240, 255, 0.78)',
+              borderRadius: 3,
+              yAxisID: 'y'
+            },
+            {
+              type: 'line',
+              label: '% Acumulado',
+              data: percentuais,
+              borderColor: '#FF2A85',
+              backgroundColor: '#FF2A85',
+              borderWidth: 2.5,
+              tension: 0.2,
+              pointRadius: 3,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 20 } },
+          plugins: {
+            legend: {
+              labels: { color: '#F1F5F9', font: { family: 'Arial', weight: 'bold' } }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#F1F5F9', font: { family: 'Arial', weight: 'bold' } },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              position: 'left',
+              ticks: { precision: 0, color: '#94A3B8', font: { family: 'Arial', weight: 'bold' } },
+              grid: { color: 'rgba(148, 163, 184, 0.14)' }
+            },
+            y1: {
+              beginAtZero: true,
+              max: 100,
+              position: 'right',
+              ticks: {
+                color: '#FF2A85',
+                font: { family: 'Arial', weight: 'bold' },
+                callback: v => `${v}%`
+              },
+              grid: { drawOnChartArea: false }
+            }
+          }
+        }
+      });
+    }
+
+    function renderizarGraficoControleCep(labels, valores) {
+      const ctx = document.getElementById('graficoControleCep').getContext('2d');
+      if (chartControleCep) chartControleCep.destroy();
+
+      const n = valores.length || 1;
+      const media = valores.reduce((a, b) => a + b, 0) / n;
+      const desvio = Math.sqrt(valores.reduce((a, b) => a + Math.pow(b - media, 2), 0) / n);
+      const lsc = Number((media + 3 * desvio).toFixed(1));
+      const lic = Number(Math.max(0, media - 3 * desvio).toFixed(1));
+      const linhaMedia = labels.map(() => Number(media.toFixed(1)));
+      const linhaLsc = labels.map(() => lsc);
+      const linhaLic = labels.map(() => lic);
+
+      chartControleCep = new Chart(ctx, {
         type: 'line',
         data: {
           labels,
-          datasets: [{
-            label: 'Leads no Dia',
-            data: valores,
-            borderColor: '#FF2A85',
-            backgroundColor: 'rgba(255, 42, 133, 0.18)',
-            borderWidth: 2.5,
-            fill: true,
-            tension: 0.3,
-            pointRadius: 4,
-            pointBackgroundColor: '#00F0FF',
-            pointBorderColor: '#070B14'
-          }]
+          datasets: [
+            {
+              label: 'Leads no Dia',
+              data: valores,
+              borderColor: '#00F0FF',
+              backgroundColor: 'rgba(0, 240, 255, 0.14)',
+              borderWidth: 2.5,
+              tension: 0.2,
+              pointRadius: 4,
+              pointBackgroundColor: '#00FF94',
+              showValue: false
+            },
+            {
+              label: 'LSC (+3σ)',
+              data: linhaLsc,
+              borderColor: '#FF2A85',
+              borderDash: [6, 5],
+              borderWidth: 1.8,
+              pointRadius: 0,
+              showValue: false
+            },
+            {
+              label: 'Média (X̄)',
+              data: linhaMedia,
+              borderColor: '#FFD700',
+              borderWidth: 1.8,
+              pointRadius: 0,
+              showValue: false
+            },
+            {
+              label: 'LIC (-3σ)',
+              data: linhaLic,
+              borderColor: '#00FF94',
+              borderDash: [4, 4],
+              borderWidth: 1.6,
+              pointRadius: 0,
+              showValue: false
+            }
+          ]
         },
         options: {
           responsive: true,
@@ -2104,7 +2565,7 @@ Maria Souza	92998765432	Ana	11/12/2026"
             },
             y: {
               beginAtZero: true,
-              ticks: { precision: 0, color: '#94A3B8', font: { family: 'Arial', weight: 'bold' } },
+              ticks: { color: '#94A3B8', font: { family: 'Arial', weight: 'bold' } },
               grid: { color: 'rgba(148, 163, 184, 0.14)' }
             }
           }
