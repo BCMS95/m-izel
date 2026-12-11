@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>m-izel — Sistema de Captação</title>
+  <style>
+    :root {
+      --bg-page: #F1F5F9;
+      --bg-surface: #FFFFFF;
+      --text-primary: #090D16;
+      --text-secondary: #334155;
+      --border-strong: #94A3B8;
+      --primary: #0047AB;
+      --primary-hover: #003380;
+      --accent: #D97706;
+      --success: #047857;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --radius: 12px;
+      --shadow: 0 6px 18px rgba(9, 13, 22, 0.10);
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    .auth-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .auth-card {
+      background: var(--bg-surface);
+      border: 2px solid var(--text-primary);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 420px;
+      padding: 32px;
+    }
+
+    .brand-title {
+      font-size: 2.3rem;
+      font-weight: 900;
+      letter-spacing: -1px;
+      margin: 0 0 6px 0;
+      color: var(--primary);
+      text-transform: lowercase;
+    }
+
+    .brand-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .form-group { margin-bottom: 18px; }
+
+    label {
+      display: block;
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+      text-transform: uppercase;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: #FFFFFF;
+      border: 2px solid var(--border-strong);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 71, 171, 0.2);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 15px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.05s, background 0.15s;
+    }
+
+    .btn:active { transform: scale(0.99); }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-visitor {
+      background: #E2E8F0;
+      color: var(--text-primary);
+      border: 2px solid var(--text-primary);
+      margin-top: 12px;
+    }
+    .btn-visitor:hover { background: #CBD5E1; }
+
+    header {
+      background: var(--text-primary);
+      color: #FFFFFF;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-brand span.logo {
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: #60A5FA;
+    }
+
+    .badge-role {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+
+    .badge-admin { background: #10B981; color: #064E3B; }
+    .badge-visitante { background: #FBBF24; color: #78350F; }
+
+    .btn-logout {
+      background: transparent;
+      color: #FFFFFF;
+      border: 2px solid #94A3B8;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tabs-bar {
+      background: #FFFFFF;
+      border-bottom: 2px solid var(--border-strong);
+      display: flex;
+      padding: 0 20px;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      padding: 16px 20px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      background: none;
+      border: none;
+      border-bottom: 4px solid transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 2px solid var(--text-primary);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-title {
+      margin: 0 0 20px 0;
+      font-size: 1.35rem;
+      font-weight: 900;
+      border-bottom: 2px solid #E2E8F0;
+      padding-bottom: 12px;
+    }
+
+    .alert-box {
+      display: none;
+      background: var(--danger-bg);
+      border: 2px solid var(--danger);
+      color: var(--danger);
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+      margin-bottom: 18px;
+      font-size: 0.98rem;
+    }
+
+    .confirm-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.80);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .confirm-card {
+      background: #FFFFFF;
+      border: 3px solid var(--text-primary);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 480px;
+      padding: 28px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+
+    .confirm-card h3 {
+      margin: 0 0 16px 0;
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+
+    .summary-item {
+      padding: 10px 12px;
+      background: #F8FAFC;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .summary-item small {
+      display: block;
+      font-weight: 800;
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    .summary-item strong {
+      font-size: 1.15rem;
+      color: var(--text-primary);
+    }
+
+    .confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .btn-store { background: var(--success); color: #FFFFFF; }
+    .btn-edit { background: var(--accent); color: #FFFFFF; }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.98rem;
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 2px solid #E2E8F0;
+    }
+
+    th {
+      background: #0F172A;
+      color: #FFFFFF;
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+    }
+
+    tr:nth-child(even) { background: #F8FAFC; }
+
+    .btn-del {
+      background: var(--danger);
+      color: #FFFFFF;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- TELA 1: LOGIN OU VISITANTE -->
+  <section id="loginScreen" class="auth-wrapper">
+    <div class="auth-card">
+      <h1 class="brand-title">m-izel</h1>
+      <p class="brand-subtitle">Plataforma de Captação &amp; Gestão de Leads</p>
+
+      <div id="loginError" class="alert-box"></div>
+
+      <div class="form-group">
+        <label for="loginUser">Login</label>
+        <input type="text" id="loginUser" placeholder="Digite seu login" autocomplete="off" />
+      </div>
+
+      <div class="form-group">
+        <label for="loginPass">Senha (somente números)</label>
+        <input
+          type="password"
+          id="loginPass"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          placeholder="••••••"
+          oninput="this.value = this.value.replace(/\D/g, '')"
+        />
+      </div>
+
+      <button class="btn btn-primary" onclick="fazerLogin()">Entrar como Administrador</button>
+      <button class="btn btn-visitor" onclick="entrarVisitante()">Acesso Visitante (Consulta)</button>
+    </div>
+  </section>
+
+  <!-- TELA 2: SISTEMA PRINCIPAL -->
+  <section id="appScreen" class="hidden">
+    <header>
+      <div class="header-brand">
+        <span class="logo">m-izel</span>
+        <span id="roleBadge" class="badge-role"></span>
+      </div>
+      <button class="btn-logout" onclick="sair()">Sair</button>
+    </header>
+
+    <nav class="tabs-bar">
+      <button id="tabBtnInsercao" class="tab-btn active" onclick="mudarAba('insercao')">
+        ÁREA DE INSERÇÃO DE DADOS
+      </button>
+      <button id="tabBtnConsulta" class="tab-btn" onclick="mudarAba('consulta')">
+        CONSULTA E FILTROS
+      </button>
+    </nav>
+
+    <div class="container">
+      <!-- ABA 1: ÁREA DE INSERÇÃO DE DADOS -->
+      <div id="abaInsercao" class="panel">
+        <h2 class="panel-title">ÁREA DE INSERÇÃO DE DADOS</h2>
+
+        <div id="formAlert" class="alert-box"></div>
+
+        <div class="form-group">
+          <label for="campoLeads">LEADS</label>
+          <input type="text" id="campoLeads" placeholder="Nome completo do lead" />
+        </div>
+
+        <div class="form-group">
+          <label for="campoConsultor">CONSULTOR</label>
+          <input type="text" id="campoConsultor" placeholder="Nome do consultor responsável" />
+        </div>
+
+        <div class="form-group">
+          <label for="campoContato">CONTATO (11 dígitos: DDD + 9 + 8 números)</label>
+          <input
+            type="tel"
+            id="campoContato"
+            inputmode="numeric"
+            maxlength="11"
+            placeholder="Ex: 92991234567"
+            oninput="this.value = this.value.replace(/\D/g, '').slice(0, 11)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="campoData">DATA</label>
+          <input type="date" id="campoData" />
+        </div>
+
+        <button class="btn btn-primary" onclick="validarEConfirmar()">FINALIZAR</button>
+      </div>
+
+      <!-- ABA 2: CONSULTA E FILTROS -->
+      <div id="abaConsulta" class="panel hidden">
+        <h2 class="panel-title">BASE DE DADOS E FILTROS</h2>
+
+        <div class="filters-grid">
+          <div>
+            <label for="filtroTexto">Buscar Lead / Consultor / Contato</label>
+            <input type="text" id="filtroTexto" placeholder="Filtrar..." oninput="renderizarTabela()" />
+          </div>
+          <div>
+            <label for="filtroData">Filtrar por Data</label>
+            <input type="date" id="filtroData" onchange="renderizarTabela()" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button class="btn btn-visitor" style="margin:0;" onclick="limparFiltros()">Limpar Filtros</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>LEADS</th>
+                <th>CONSULTOR</th>
+                <th>CONTATO</th>
+                <th>DATA</th>
+                <th id="colAcoes">AÇÕES</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaCorpo"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARTÃO DE CONFERÊNCIA -->
+  <div id="confirmOverlay" class="confirm-overlay">
+    <div class="confirm-card">
+      <h3>Conferir Dados Coletados</h3>
+
+      <div class="summary-item">
+        <small>LEADS</small>
+        <strong id="revLeads"></strong>
+      </div>
+      <div class="summary-item">
+        <small>CONSULTOR</small>
+        <strong id="revConsultor"></strong>
+      </div>
+      <div class="summary-item">
+        <small>CONTATO</small>
+        <strong id="revContato"></strong>
+      </div>
+      <div class="summary-item">
+        <small>DATA</small>
+        <strong id="revData"></strong>
+      </div>
+
+      <div class="confirm-actions">
+        <button class="btn btn-edit" onclick="corrigirDados()">CORRIGIR</button>
+        <button id="btnArmazenar" class="btn btn-store" onclick="armazenarNoBanco()">ARMAZENAR</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let role = null;
+    let registrosCache = [];
+
+    document.getElementById('campoData').valueAsDate = new Date();
+
+    function fazerLogin() {
+      const user = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value.trim();
+      const errBox = document.getElementById('loginError');
+
+      if (user === 'BCMS95' && pass === '771033') {
+        errBox.style.display = 'none';
+        iniciarSessao('admin');
+      } else {
+        errBox.textContent = 'Login ou senha incorretos. Verifique as credenciais.';
+        errBox.style.display = 'block';
+      }
+    }
+
+    function entrarVisitante() {
+      document.getElementById('loginError').style.display = 'none';
+      iniciarSessao('visitante');
+    }
+
+    function iniciarSessao(perfil) {
+      role = perfil;
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+
+      const badge = document.getElementById('roleBadge');
+      const tabInsercao = document.getElementById('tabBtnInsercao');
+      const colAcoes = document.getElementById('colAcoes');
+
+      if (role === 'admin') {
+        badge.textContent = 'ADMINISTRADOR (BCMS95)';
+        badge.className = 'badge-role badge-admin';
+        tabInsercao.classList.remove('hidden');
+        colAcoes.classList.remove('hidden');
+        mudarAba('insercao');
+      } else {
+        badge.textContent = 'MODO VISITANTE (SOMENTE LEITURA)';
+        badge.className = 'badge-role badge-visitante';
+        tabInsercao.classList.add('hidden');
+        colAcoes.classList.add('hidden');
+        mudarAba('consulta');
+      }
+
+      carregarDados();
+    }
+
+    function sair() {
+      role = null;
+      document.getElementById('loginUser').value = '';
+      document.getElementById('loginPass').value = '';
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    function mudarAba(aba) {
+      const btnIns = document.getElementById('tabBtnInsercao');
+      const btnCon = document.getElementById('tabBtnConsulta');
+      const paneIns = document.getElementById('abaInsercao');
+      const paneCon = document.getElementById('abaConsulta');
+
+      if (aba === 'insercao' && role === 'admin') {
+        btnIns.classList.add('active');
+        btnCon.classList.remove('active');
+        paneIns.classList.remove('hidden');
+        paneCon.classList.add('hidden');
+      } else {
+        btnIns.classList.remove('active');
+        btnCon.classList.add('active');
+        paneIns.classList.add('hidden');
+        paneCon.classList.remove('hidden');
+        carregarDados();
+      }
+    }
+
+    function validarEConfirmar() {
+      const leads = document.getElementById('campoLeads').value.trim();
+      const consultor = document.getElementById('campoConsultor').value.trim();
+      const contato = document.getElementById('campoContato').value.trim();
+      const data = document.getElementById('campoData').value;
+      const alertBox = document.getElementById('formAlert');
+
+      if (!leads || !consultor || !contato || !data) {
+        alertBox.textContent = 'ATENÇÃO: Existem campos em branco. Preencha todos os campos antes de finalizar.';
+        alertBox.style.display = 'block';
+        return;
+      }
+
+      if (contato.length < 11) {
+        alertBox.textContent = `ATENÇÃO: O número de celular possui apenas ${contato.length} dígitos. É obrigatório informar 11 números (DDD + 9 + 8 dígitos).`;
+        alertBox.style.display = 'block';
+        return;
+      }
+
+      if (contato[2] !== '9') {
+        alertBox.textContent = 'ATENÇÃO: Após os 2 dígitos do DDD, o 3º dígito do celular deve ser 9.';
+        alertBox.style.display = 'block';
+        return;
+      }
+
+      alertBox.style.display = 'none';
+
+      document.getElementById('revLeads').textContent = leads;
+      document.getElementById('revConsultor').textContent = consultor;
+      document.getElementById('revContato').textContent = formatarTelefone(contato);
+      document.getElementById('revData').textContent = data.split('-').reverse().join('/');
+
+      document.getElementById('confirmOverlay').style.display = 'flex';
+    }
+
+    function corrigirDados() {
+      document.getElementById('confirmOverlay').style.display = 'none';
+    }
+
+    async function armazenarNoBanco() {
+      const btn = document.getElementById('btnArmazenar');
+      btn.disabled = true;
+      btn.textContent = 'SALVANDO...';
+
+      const payload = {
+        lead_nome: document.getElementById('campoLeads').value.trim(),
+        consultor: document.getElementById('campoConsultor').value.trim(),
+        contato: document.getElementById('campoContato').value.trim(),
+        data_registro: document.getElementById('campoData').value
+      };
+
+      try {
+        const res = await fetch('/api/leads', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-auth': 'BCMS95:771033'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.error || 'Erro ao salvar.');
+        }
+
+        document.getElementById('campoLeads').value = '';
+        document.getElementById('campoConsultor').value = '';
+        document.getElementById('campoContato').value = '';
+        document.getElementById('campoData').valueAsDate = new Date();
+        document.getElementById('confirmOverlay').style.display = 'none';
+
+        alert('Registro armazenado com sucesso no banco Neon!');
+        carregarDados();
+      } catch (e) {
+        alert(e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ARMAZENAR';
+      }
+    }
+
+    async function carregarDados() {
+      try {
+        const res = await fetch('/api/leads');
+        registrosCache = await res.json();
+        renderizarTabela();
+      } catch (e) {
+        console.error('Erro ao carregar dados:', e);
+      }
+    }
+
+    function renderizarTabela() {
+      const termo = document.getElementById('filtroTexto').value.toLowerCase();
+      const dataFiltro = document.getElementById('filtroData').value;
+      const tbody = document.getElementById('tabelaCorpo');
+      tbody.innerHTML = '';
+
+      const filtrados = registrosCache.filter(item => {
+        const bateTexto =
+          item.lead_nome.toLowerCase().includes(termo) ||
+          item.consultor.toLowerCase().includes(termo) ||
+          item.contato.includes(termo);
+        const bateData = !dataFiltro || item.data_registro === dataFiltro;
+        return bateTexto && bateData;
+      });
+
+      if (filtrados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; font-weight:700;">Nenhum registro encontrado.</td></tr>`;
+        return;
+      }
+
+      filtrados.forEach(item => {
+        const tr = document.createElement('tr');
+        const dataBr = item.data_registro ? item.data_registro.split('-').reverse().join('/') : '';
+        const acaoHtml = role === 'admin'
+          ? `<td><button class="btn-del" onclick="excluirRegistro(${item.id})">Excluir</button></td>`
+          : '';
+
+        tr.innerHTML = `
+          <td><strong>${item.lead_nome}</strong></td>
+          <td>${item.consultor}</td>
+          <td>${formatarTelefone(item.contato)}</td>
+          <td>${dataBr}</td>
+          ${acaoHtml}
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function excluirRegistro(id) {
+      if (!confirm('Deseja realmente excluir este registro permanentemente?')) return;
+
+      try {
+        const res = await fetch(`/api/leads?id=${id}`, {
+          method: 'DELETE',
+          headers: { 'x-admin-auth': 'BCMS95:771033' }
+        });
+        if (res.ok) carregarDados();
+      } catch (e) {
+        alert('Erro ao excluir registro.');
+      }
+    }
+
+    function limparFiltros() {
+      document.getElementById('filtroTexto').value = '';
+      document.getElementById('filtroData').value = '';
+      renderizarTabela();
+    }
+
+    function formatarTelefone(num) {
+      if (!num || num.length !== 11) return num;
+      return `(${num.slice(0, 2)}) ${num.slice(2, 7)}-${num.slice(7)}`;
+    }
+  </script>
+</body>
+</html>
