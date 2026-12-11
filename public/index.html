@@ -372,7 +372,7 @@
 
     .export-select {
       width: auto;
-      min-width: 145px;
+      min-width: 155px;
       padding: 8px 10px;
       font-size: 0.8rem;
       font-weight: bold;
@@ -699,6 +699,38 @@
       display: flex;
       flex-direction: column;
       gap: 20px;
+    }
+
+    .neon-period-bar {
+      background: #0D1424;
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      border-radius: 8px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .neon-period-label {
+      font-size: 0.78rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--neon-cyan);
+    }
+
+    .neon-period-select {
+      width: auto;
+      min-width: 190px;
+      background: #111A2E;
+      color: var(--neon-text);
+      border: 1px solid var(--neon-cyan);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: bold;
+      text-transform: uppercase;
     }
 
     .neon-hero-card {
@@ -1059,11 +1091,11 @@ Maria Souza	92998765432	Ana	11/12/2026"
           </div>
 
           <div class="export-controls">
-            <select id="periodoExportConsulta" class="export-select" title="Período da planilha">
-              <option value="TODOS">Período: Todos</option>
-              <option value="SEMANA">Período: Semana</option>
-              <option value="MES">Período: Mês</option>
-              <option value="ANO">Período: Ano</option>
+            <select id="periodoExportConsulta" class="export-select" title="Período do documento Excel">
+              <option value="TODOS">Documento: Todos</option>
+              <option value="SEMANA">Documento: Semana</option>
+              <option value="MES">Documento: Mês</option>
+              <option value="ANO">Documento: Ano</option>
             </select>
             <button class="btn-excel" onclick="exportarExcel('periodoExportConsulta')">Exportar Excel (LEADS.xlsx)</button>
           </div>
@@ -1112,17 +1144,31 @@ Maria Souza	92998765432	Ana	11/12/2026"
           </div>
 
           <div class="export-controls">
-            <select id="periodoExportDash" class="export-select" style="background:#111A2E; color:#F1F5F9; border-color:#2A3F66;">
-              <option value="TODOS">Período: Todos</option>
-              <option value="SEMANA">Período: Semana</option>
-              <option value="MES">Período: Mês</option>
-              <option value="ANO">Período: Ano</option>
+            <select id="periodoExportDash" class="export-select" style="background:#111A2E; color:#F1F5F9; border-color:#2A3F66;" title="Período do documento Excel">
+              <option value="TODOS">Documento: Todos</option>
+              <option value="SEMANA">Documento: Semana</option>
+              <option value="MES">Documento: Mês</option>
+              <option value="ANO">Documento: Ano</option>
             </select>
             <button class="btn-excel" onclick="exportarExcel('periodoExportDash')">Exportar Excel (LEADS.xlsx)</button>
           </div>
         </div>
 
         <div class="neon-body">
+          <!-- SELETOR DE PERÍODO PARA O DASHBOARD E DOCUMENTOS -->
+          <div class="neon-period-bar">
+            <span class="neon-period-label">PERÍODO DO DASHBOARD E DOCUMENTOS:</span>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <select id="dashPeriodoGlobal" class="neon-period-select" onchange="sincronizarPeriodoDashboard()">
+                <option value="TODOS">Todos os Períodos</option>
+                <option value="SEMANA">Últimos 7 Dias (Semana)</option>
+                <option value="MES">Mês Atual</option>
+                <option value="ANO">Ano Atual</option>
+              </select>
+              <span id="dashPeriodoResumo" style="font-size:0.8rem; font-weight:bold; color:#94A3B8;"></span>
+            </div>
+          </div>
+
           <!-- DESTAQUE: TOTAL DE LEADS COM BOTÕES HOJE, SELECIONAR DATA E TOTAL -->
           <div class="neon-hero-card">
             <div>
@@ -1616,7 +1662,6 @@ Maria Souza	92998765432	Ana	11/12/2026"
             const c2 = String(row[2] || '').trim();
             const c3 = normalizarDataIso(row[3]);
 
-            // Ignora linha de cabeçalho se houver
             if (idx === 0 && c0.toUpperCase() === 'LEADS') return;
 
             if (!c0 || !c2 || !c3) {
@@ -1814,7 +1859,37 @@ Maria Souza	92998765432	Ana	11/12/2026"
       });
     }
 
-    /* ================= DASHBOARD NEON ================= */
+    /* ================= PERÍODO & DASHBOARD NEON ================= */
+    function filtrarPorPeriodo(lista, periodo) {
+      if (!periodo || periodo === 'TODOS') return lista;
+
+      const agora = new Date();
+      const anoAtual = String(agora.getFullYear());
+      const mesAtual = `${anoAtual}-${String(agora.getMonth() + 1).padStart(2, '0')}`;
+
+      const inicioSemana = new Date(agora);
+      inicioSemana.setDate(agora.getDate() - 7);
+      const inicioSemanaIso = normalizarDataIso(inicioSemana);
+      const hojeIso = obterDataHojeIso();
+
+      return lista.filter(item => {
+        if (!item.data_registro) return false;
+        if (periodo === 'ANO') return item.data_registro.startsWith(anoAtual);
+        if (periodo === 'MES') return item.data_registro.startsWith(mesAtual);
+        if (periodo === 'SEMANA') return item.data_registro >= inicioSemanaIso && item.data_registro <= hojeIso;
+        return true;
+      });
+    }
+
+    function sincronizarPeriodoDashboard() {
+      const periodoGlobal = document.getElementById('dashPeriodoGlobal').value;
+      const selDocDash = document.getElementById('periodoExportDash');
+      const selDocCon = document.getElementById('periodoExportConsulta');
+      if (selDocDash) selDocDash.value = periodoGlobal;
+      if (selDocCon) selDocCon.value = periodoGlobal;
+      atualizarDashboard();
+    }
+
     function setModoDestaque(novoModo) {
       modoDestaque = novoModo;
       document.getElementById('btnModoHoje').classList.toggle('active', novoModo === 'HOJE');
@@ -1857,17 +1932,29 @@ Maria Souza	92998765432	Ana	11/12/2026"
     }
 
     function atualizarDashboard() {
-      // 1. DESTAQUE: HOJE, SELECIONAR DATA OU TOTAL
+      const periodoGlobal = document.getElementById('dashPeriodoGlobal').value || 'TODOS';
+      const basePeriodo = filtrarPorPeriodo(registrosCache, periodoGlobal);
+
+      const rotulos = {
+        TODOS: 'Todos os períodos',
+        SEMANA: 'Últimos 7 dias (Semana)',
+        MES: 'Mês atual',
+        ANO: 'Ano atual'
+      };
+      document.getElementById('dashPeriodoResumo').textContent =
+        `${rotulos[periodoGlobal]} • ${basePeriodo.length} lead(s)`;
+
+      // 1. DESTAQUE: HOJE, SELECIONAR DATA OU TOTAL (no período selecionado)
       const hojeIso = obterDataHojeIso();
-      let qtdDestaque = registrosCache.length;
-      let descDestaque = `Base completa (${registrosCache.length} registros)`;
+      let qtdDestaque = basePeriodo.length;
+      let descDestaque = `Período: ${rotulos[periodoGlobal]} (${basePeriodo.length} registros)`;
 
       if (modoDestaque === 'HOJE') {
-        qtdDestaque = registrosCache.filter(r => r.data_registro === hojeIso).length;
+        qtdDestaque = basePeriodo.filter(r => r.data_registro === hojeIso).length;
         descDestaque = `Referente a HOJE (${hojeIso.split('-').reverse().join('/')})`;
       } else if (modoDestaque === 'DATA') {
         const dataSel = document.getElementById('dashDataSelecionada').value || hojeIso;
-        qtdDestaque = registrosCache.filter(r => r.data_registro === dataSel).length;
+        qtdDestaque = basePeriodo.filter(r => r.data_registro === dataSel).length;
         descDestaque = `Data selecionada: ${dataSel.split('-').reverse().join('/')}`;
       }
 
@@ -1878,7 +1965,7 @@ Maria Souza	92998765432	Ana	11/12/2026"
       const rIni = document.getElementById('rankInicio').value;
       const rFim = document.getElementById('rankFim').value;
       const rOrd = document.getElementById('rankOrdem').value;
-      const dadosRank = filtrarIntervalo(registrosCache, rIni, rFim);
+      const dadosRank = filtrarIntervalo(basePeriodo, rIni, rFim);
 
       const mapaConsultores = {};
       dadosRank.forEach(item => {
@@ -1897,7 +1984,7 @@ Maria Souza	92998765432	Ana	11/12/2026"
       const dCons = document.getElementById('diasConsultor').value;
       const dIni = document.getElementById('diasInicio').value;
       const dFim = document.getElementById('diasFim').value;
-      const dadosDias = filtrarIntervalo(registrosCache, dIni, dFim, dCons);
+      const dadosDias = filtrarIntervalo(basePeriodo, dIni, dFim, dCons);
 
       const mapaDias = {};
       dadosDias.forEach(item => {
@@ -2099,31 +2186,10 @@ Maria Souza	92998765432	Ana	11/12/2026"
       return `(${num.slice(0, 2)}) ${num.slice(2, 7)}-${num.slice(7)}`;
     }
 
-    function filtrarPorPeriodoExportacao(lista, periodo) {
-      if (!periodo || periodo === 'TODOS') return lista;
-
-      const agora = new Date();
-      const anoAtual = String(agora.getFullYear());
-      const mesAtual = `${anoAtual}-${String(agora.getMonth() + 1).padStart(2, '0')}`;
-
-      const inicioSemana = new Date(agora);
-      inicioSemana.setDate(agora.getDate() - 7);
-      const inicioSemanaIso = normalizarDataIso(inicioSemana);
-      const hojeIso = obterDataHojeIso();
-
-      return lista.filter(item => {
-        if (!item.data_registro) return false;
-        if (periodo === 'ANO') return item.data_registro.startsWith(anoAtual);
-        if (periodo === 'MES') return item.data_registro.startsWith(mesAtual);
-        if (periodo === 'SEMANA') return item.data_registro >= inicioSemanaIso && item.data_registro <= hojeIso;
-        return true;
-      });
-    }
-
     function exportarExcel(selectId) {
       const periodo = document.getElementById(selectId)?.value || 'TODOS';
       const baseFiltrada = obterRegistrosFiltrados();
-      const dadosParaExportar = filtrarPorPeriodoExportacao(baseFiltrada, periodo);
+      const dadosParaExportar = filtrarPorPeriodo(baseFiltrada, periodo);
 
       if (dadosParaExportar.length === 0) {
         alert('Não há registros para exportar no período selecionado.');
