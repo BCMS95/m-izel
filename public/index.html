@@ -561,12 +561,18 @@
       padding: 14px;
       margin-bottom: 16px;
       display: grid;
-      grid-template-columns: 2fr 1fr auto;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
       gap: 12px;
       align-items: end;
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 920px) {
+      .filters-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 580px) {
       .filters-bar {
         grid-template-columns: 1fr;
       }
@@ -1108,8 +1114,21 @@ Maria Souza	92998765432	Ana	11/12/2026"
               <input type="text" id="filtroTexto" placeholder="Digite para filtrar..." oninput="renderizarTabela()" />
             </div>
             <div>
-              <label for="filtroData">Filtrar por Data</label>
-              <input type="date" id="filtroData" onchange="renderizarTabela()" />
+              <label for="filtroDataInicio">Data Inicial</label>
+              <input type="date" id="filtroDataInicio" onchange="renderizarTabela()" />
+            </div>
+            <div>
+              <label for="filtroDataFim">Data Final</label>
+              <input type="date" id="filtroDataFim" onchange="renderizarTabela()" />
+            </div>
+            <div>
+              <label for="filtroPeriodoConsulta">Período Rápido</label>
+              <select id="filtroPeriodoConsulta" onchange="sincronizarPeriodoConsulta()">
+                <option value="TODOS">Todos</option>
+                <option value="SEMANA">Últimos 7 dias</option>
+                <option value="MES">Mês atual</option>
+                <option value="ANO">Ano atual</option>
+              </select>
             </div>
             <div>
               <button class="btn btn-visitor" style="margin:0; padding: 11px 16px;" onclick="limparFiltros()">Limpar Filtros</button>
@@ -1805,18 +1824,30 @@ Maria Souza	92998765432	Ana	11/12/2026"
       if (ordenados.includes(atual)) sel.value = atual;
     }
 
+    function sincronizarPeriodoConsulta() {
+      const periodo = document.getElementById('filtroPeriodoConsulta').value;
+      const selDoc = document.getElementById('periodoExportConsulta');
+      if (selDoc) selDoc.value = periodo;
+      renderizarTabela();
+    }
+
     function obterRegistrosFiltrados() {
       const termo = document.getElementById('filtroTexto').value.toLowerCase();
-      const dataFiltro = document.getElementById('filtroData').value;
+      const dataIni = document.getElementById('filtroDataInicio').value;
+      const dataFim = document.getElementById('filtroDataFim').value;
+      const periodo = document.getElementById('filtroPeriodoConsulta')?.value || 'TODOS';
 
-      return registrosCache.filter(item => {
+      const basePeriodo = filtrarPorPeriodo(registrosCache, periodo);
+
+      return basePeriodo.filter(item => {
         const { consultorLimpo } = extrairNomeEHora(item.consultor);
         const bateTexto =
           item.lead_nome.toLowerCase().includes(termo) ||
           consultorLimpo.toLowerCase().includes(termo) ||
           item.contato.includes(termo);
-        const bateData = !dataFiltro || item.data_registro === dataFiltro;
-        return bateTexto && bateData;
+        const bateInicio = !dataIni || (item.data_registro && item.data_registro >= dataIni);
+        const bateFim = !dataFim || (item.data_registro && item.data_registro <= dataFim);
+        return bateTexto && bateInicio && bateFim;
       });
     }
 
@@ -1926,316 +1957,3 @@ Maria Souza	92998765432	Ana	11/12/2026"
 
     function resetarDias() {
       document.getElementById('diasConsultor').value = '';
-      document.getElementById('diasInicio').value = '';
-      document.getElementById('diasFim').value = '';
-      atualizarDashboard();
-    }
-
-    function atualizarDashboard() {
-      const periodoGlobal = document.getElementById('dashPeriodoGlobal').value || 'TODOS';
-      const basePeriodo = filtrarPorPeriodo(registrosCache, periodoGlobal);
-
-      const rotulos = {
-        TODOS: 'Todos os períodos',
-        SEMANA: 'Últimos 7 dias (Semana)',
-        MES: 'Mês atual',
-        ANO: 'Ano atual'
-      };
-      document.getElementById('dashPeriodoResumo').textContent =
-        `${rotulos[periodoGlobal]} • ${basePeriodo.length} lead(s)`;
-
-      // 1. DESTAQUE: HOJE, SELECIONAR DATA OU TOTAL (no período selecionado)
-      const hojeIso = obterDataHojeIso();
-      let qtdDestaque = basePeriodo.length;
-      let descDestaque = `Período: ${rotulos[periodoGlobal]} (${basePeriodo.length} registros)`;
-
-      if (modoDestaque === 'HOJE') {
-        qtdDestaque = basePeriodo.filter(r => r.data_registro === hojeIso).length;
-        descDestaque = `Referente a HOJE (${hojeIso.split('-').reverse().join('/')})`;
-      } else if (modoDestaque === 'DATA') {
-        const dataSel = document.getElementById('dashDataSelecionada').value || hojeIso;
-        qtdDestaque = basePeriodo.filter(r => r.data_registro === dataSel).length;
-        descDestaque = `Data selecionada: ${dataSel.split('-').reverse().join('/')}`;
-      }
-
-      document.getElementById('dashDestaqueNumero').textContent = qtdDestaque;
-      document.getElementById('dashDestaqueDescricao').textContent = descDestaque;
-
-      // 2. RANKING POR CONSULTOR (BARRA VERTICAL)
-      const rIni = document.getElementById('rankInicio').value;
-      const rFim = document.getElementById('rankFim').value;
-      const rOrd = document.getElementById('rankOrdem').value;
-      const dadosRank = filtrarIntervalo(basePeriodo, rIni, rFim);
-
-      const mapaConsultores = {};
-      dadosRank.forEach(item => {
-        const nome = extrairNomeEHora(item.consultor).consultorLimpo || 'Sem Consultor';
-        mapaConsultores[nome] = (mapaConsultores[nome] || 0) + 1;
-      });
-
-      let arrRank = Object.entries(mapaConsultores).map(([nome, qtd]) => ({ nome, qtd }));
-      if (rOrd === 'asc') arrRank.sort((a, b) => a.qtd - b.qtd);
-      else if (rOrd === 'alpha') arrRank.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-      else arrRank.sort((a, b) => b.qtd - a.qtd);
-
-      renderizarGraficoRankingVertical(arrRank);
-
-      // 3. LEVANTAMENTO DOS DIAS
-      const dCons = document.getElementById('diasConsultor').value;
-      const dIni = document.getElementById('diasInicio').value;
-      const dFim = document.getElementById('diasFim').value;
-      const dadosDias = filtrarIntervalo(basePeriodo, dIni, dFim, dCons);
-
-      const mapaDias = {};
-      dadosDias.forEach(item => {
-        if (!item.data_registro) return;
-        mapaDias[item.data_registro] = (mapaDias[item.data_registro] || 0) + 1;
-      });
-
-      const datasOrd = Object.keys(mapaDias).sort((a, b) => a.localeCompare(b));
-      renderizarGraficoDias(
-        datasOrd.map(d => d.split('-').reverse().join('/')),
-        datasOrd.map(d => mapaDias[d])
-      );
-    }
-
-    function renderizarGraficoRankingVertical(arrRank) {
-      const ctx = document.getElementById('graficoRankingVertical').getContext('2d');
-      if (chartRankingVertical) chartRankingVertical.destroy();
-
-      chartRankingVertical = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: arrRank.map(r => r.nome),
-          datasets: [{
-            label: 'Leads por Consultor',
-            data: arrRank.map(r => r.qtd),
-            backgroundColor: arrRank.map((_, i) =>
-              i === 0 ? '#00F0FF' : i === 1 ? '#00FF94' : '#FF2A85'
-            ),
-            borderRadius: 4,
-            maxBarThickness: 46
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: {
-              labels: { color: '#F1F5F9', font: { family: 'Arial', weight: 'bold' } }
-            }
-          },
-          scales: {
-            x: {
-              ticks: { color: '#F1F5F9', font: { family: 'Arial', weight: 'bold' } },
-              grid: { display: false }
-            },
-            y: {
-              beginAtZero: true,
-              ticks: { precision: 0, color: '#94A3B8', font: { family: 'Arial', weight: 'bold' } },
-              grid: { color: 'rgba(148, 163, 184, 0.14)' }
-            }
-          }
-        }
-      });
-    }
-
-    function renderizarGraficoDias(labels, valores) {
-      const ctx = document.getElementById('graficoLevantamentoDias').getContext('2d');
-      if (chartLevantamentoDias) chartLevantamentoDias.destroy();
-
-      chartLevantamentoDias = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [{
-            label: 'Leads no Dia',
-            data: valores,
-            borderColor: '#FF2A85',
-            backgroundColor: 'rgba(255, 42, 133, 0.18)',
-            borderWidth: 2.5,
-            fill: true,
-            tension: 0.3,
-            pointRadius: 4,
-            pointBackgroundColor: '#00F0FF',
-            pointBorderColor: '#070B14'
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: {
-              labels: { color: '#F1F5F9', font: { family: 'Arial', weight: 'bold' } }
-            }
-          },
-          scales: {
-            x: {
-              ticks: { color: '#F1F5F9', font: { family: 'Arial', weight: 'bold' } },
-              grid: { display: false }
-            },
-            y: {
-              beginAtZero: true,
-              ticks: { precision: 0, color: '#94A3B8', font: { family: 'Arial', weight: 'bold' } },
-              grid: { color: 'rgba(148, 163, 184, 0.14)' }
-            }
-          }
-        }
-      });
-    }
-
-    /* ================= EDIÇÃO / EXCLUSÃO / EXCEL POR PERÍODO ================= */
-    function abrirEdicao(id) {
-      if (role !== 'admin') return;
-      const item = registrosCache.find(r => r.id === id);
-      if (!item) return;
-
-      const { consultorLimpo } = extrairNomeEHora(item.consultor);
-      document.getElementById('editId').value = item.id;
-      document.getElementById('editLeads').value = item.lead_nome;
-      document.getElementById('editContato').value = item.contato;
-      document.getElementById('editConsultor').value = consultorLimpo;
-      document.getElementById('editData').value = item.data_registro;
-      document.getElementById('editAlert').style.display = 'none';
-      document.getElementById('editOverlay').style.display = 'flex';
-    }
-
-    function fecharEdicao() {
-      document.getElementById('editOverlay').style.display = 'none';
-    }
-
-    async function salvarEdicao() {
-      if (role !== 'admin') return;
-
-      const id = Number(document.getElementById('editId').value);
-      const itemOriginal = registrosCache.find(r => r.id === id);
-      const { hora } = itemOriginal ? extrairNomeEHora(itemOriginal.consultor) : { hora: obterHoraAtual() };
-
-      const lead_nome = document.getElementById('editLeads').value.trim();
-      const contato = document.getElementById('editContato').value.trim();
-      const consultorLimpo = document.getElementById('editConsultor').value.trim();
-      const data_registro = document.getElementById('editData').value;
-      const alertBox = document.getElementById('editAlert');
-
-      if (!validarCampos(lead_nome, consultorLimpo, contato, data_registro, alertBox)) return;
-
-      const btn = document.getElementById('btnSalvarEdicao');
-      btn.disabled = true;
-      btn.textContent = 'SALVANDO...';
-      const horaFinal = hora || obterHoraAtual();
-
-      try {
-        const resPost = await fetch('/api/leads', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-admin-auth': 'BCMS95:771033'
-          },
-          body: JSON.stringify({
-            lead_nome,
-            consultor: `${consultorLimpo} [${horaFinal}]`,
-            contato,
-            data_registro
-          })
-        });
-
-        if (!resPost.ok) {
-          const err = await resPost.json();
-          throw new Error(err.error || 'Erro ao atualizar registro.');
-        }
-
-        await fetch(`/api/leads?id=${id}`, {
-          method: 'DELETE',
-          headers: { 'x-admin-auth': 'BCMS95:771033' }
-        });
-
-        fecharEdicao();
-        await carregarDados();
-      } catch (e) {
-        alertBox.textContent = e.message;
-        alertBox.style.display = 'block';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'SALVAR ALTERAÇÕES';
-      }
-    }
-
-    async function excluirRegistro(id) {
-      if (role !== 'admin') return;
-      if (!confirm('Deseja realmente excluir este registro permanentemente?')) return;
-
-      try {
-        const res = await fetch(`/api/leads?id=${id}`, {
-          method: 'DELETE',
-          headers: { 'x-admin-auth': 'BCMS95:771033' }
-        });
-        if (res.ok) await carregarDados();
-      } catch (e) {
-        alert('Erro ao excluir registro.');
-      }
-    }
-
-    function limparFiltros() {
-      document.getElementById('filtroTexto').value = '';
-      document.getElementById('filtroData').value = '';
-      renderizarTabela();
-    }
-
-    function formatarTelefone(num) {
-      if (!num || num.length !== 11) return num;
-      return `(${num.slice(0, 2)}) ${num.slice(2, 7)}-${num.slice(7)}`;
-    }
-
-    function exportarExcel(selectId) {
-      const periodo = document.getElementById(selectId)?.value || 'TODOS';
-      const baseFiltrada = obterRegistrosFiltrados();
-      const dadosParaExportar = filtrarPorPeriodo(baseFiltrada, periodo);
-
-      if (dadosParaExportar.length === 0) {
-        alert('Não há registros para exportar no período selecionado.');
-        return;
-      }
-
-      const rotuloPeriodo = {
-        TODOS: 'TODOS OS PERÍODOS',
-        SEMANA: 'ÚLTIMOS 7 DIAS (SEMANA)',
-        MES: 'MÊS ATUAL',
-        ANO: 'ANO ATUAL'
-      }[periodo] || 'TODOS OS PERÍODOS';
-
-      const tituloAutomatico = `RELATÓRIO DE LEADS (${rotuloPeriodo}) — m-izel | Baixado em: ${obterDataHoraDownload()}`;
-
-      const linhas = [
-        [tituloAutomatico],
-        [],
-        ['LEADS', 'CONTATO', 'CONSULTOR', 'DATA']
-      ];
-
-      dadosParaExportar.forEach(item => {
-        const { consultorLimpo, hora } = extrairNomeEHora(item.consultor);
-        const dataBr = item.data_registro ? item.data_registro.split('-').reverse().join('/') : '';
-        const horaStr = hora ? ` ${hora}` : '';
-        linhas.push([
-          item.lead_nome,
-          formatarTelefone(item.contato),
-          consultorLimpo,
-          `${dataBr}${horaStr}`
-        ]);
-      });
-
-      const ws = XLSX.utils.aoa_to_sheet(linhas);
-      ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }];
-      ws['!cols'] = [
-        { wch: 34 },
-        { wch: 20 },
-        { wch: 28 },
-        { wch: 22 }
-      ];
-
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'LEADS');
-      XLSX.writeFile(wb, 'LEADS.xlsx');
-    }
-  </script>
-</body>
-</html>
