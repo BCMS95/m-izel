@@ -1853,13 +1853,12 @@ Maria Souza	92998765432	Ana	11/12/2026"
         return;
       }
 
-      const linhas = raw.split(/?
-/).map(l => l.trim()).filter(Boolean);
+      const linhas = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const validos = [];
       const erros = [];
 
       linhas.forEach((linha, idx) => {
-        const partes = linha.split(/	|\||;/).map(p => p.trim());
+        const partes = linha.split(/\t|\||;/).map(p => p.trim());
         const lead_nome = partes[0] || '';
         const contato = (partes[1] || '').replace(/\D/g, '');
         const consultor = partes[2] || '';
