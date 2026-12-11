@@ -1,2735 +1,363 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-PT">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>m-izel | Gestão Corporativa de Leads</title>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <title>Ranking Consultores (Ouro • Prata • Bronze)</title>
   <style>
     :root {
-      --sk-green: #009B4D;
-      --sk-green-dark: #007A3D;
-      --sk-green-light: #E6F5ED;
-      --sk-dark: #1B242C;
-      --sk-dark-sec: #26323D;
-      --sk-bg: #EAEEF2;
-      --sk-surface: #FFFFFF;
-      --sk-border: #C4CDD5;
-      --sk-border-soft: #E2E8F0;
-      --sk-border-focus: #009B4D;
-      --sk-text: #111827;
-      --sk-text-muted: #4B5563;
-      --sk-amber: #D97706;
-      --sk-red: #C81E1E;
-      --sk-red-bg: #FDF2F2;
-
-      /* Paleta Neon Escura exclusiva do Dashboard */
-      --neon-bg: #070B14;
-      --neon-surface: #0D1424;
-      --neon-card: #111A2E;
-      --neon-border: #1E2E4A;
-      --neon-cyan: #00F0FF;
-      --neon-green: #00FF94;
-      --neon-pink: #FF2A85;
-      --neon-amber: #FFB800;
-      --neon-gold: #FFD700;
-      --neon-silver: #CBD5E1;
-      --neon-bronze: #FF7A2F;
-      --neon-text: #F1F5F9;
-      --neon-muted: #94A3B8;
-
-      --radius: 4px;
-      --shadow-card: 0 2px 6px rgba(17, 24, 39, 0.07);
-      --shadow-modal: 0 12px 32px rgba(17, 24, 39, 0.35);
+      --bg-page: #070d19;
+      --bg-panel: #0b1424;
+      --bg-card: #0c1729;
+      --border: #182b49;
+      --text: #f3f6fc;
+      --muted: #8fa3bf;
+      --gold: #f5c400;
+      --silver: #d4dde8;
+      --bronze: #f97316;
+      --cyan: #00e5ff;
     }
 
     * {
       box-sizing: border-box;
-      font-family: Arial, Helvetica, sans-serif !important;
+      margin: 0;
+      padding: 0;
+      font-family: Inter, Segoe UI, Roboto, sans-serif;
     }
 
     body {
-      margin: 0;
-      background-color: var(--sk-bg);
-      color: var(--sk-text);
-      min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* ================= TELA DE LOGIN ERP ================= */
-    .auth-wrapper {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      padding: 20px;
-      background: linear-gradient(180deg, var(--sk-dark) 0%, var(--sk-dark) 42%, var(--sk-bg) 42%, var(--sk-bg) 100%);
-    }
-
-    .auth-card {
-      background: var(--sk-surface);
-      border: 1px solid var(--sk-border);
-      border-top: 5px solid var(--sk-green);
-      border-radius: var(--radius);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.16);
-      width: 100%;
-      max-width: 420px;
-      padding: 32px 28px;
-    }
-
-    .brand-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 6px;
-    }
-
-    .brand-mark {
-      width: 38px;
-      height: 38px;
-      background: var(--sk-green);
-      color: #FFFFFF;
-      font-weight: bold;
-      font-size: 1.3rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 4px;
-    }
-
-    .brand-title {
-      font-size: 1.9rem;
-      font-weight: bold;
-      margin: 0;
-      color: var(--sk-dark);
-      letter-spacing: -0.5px;
-      text-transform: lowercase;
-    }
-
-    .brand-subtitle {
-      color: var(--sk-text-muted);
-      font-size: 0.88rem;
-      font-weight: bold;
-      margin: 0 0 24px 0;
-      padding-bottom: 14px;
-      border-bottom: 1px solid #E5E7EB;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .form-group {
-      margin-bottom: 16px;
-    }
-
-    label {
-      display: block;
-      font-weight: bold;
-      font-size: 0.78rem;
-      letter-spacing: 0.4px;
-      margin-bottom: 6px;
-      color: var(--sk-dark);
-      text-transform: uppercase;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 11px 13px;
-      font-size: 0.96rem;
-      font-weight: bold;
-      color: var(--sk-text);
-      background: #FFFFFF;
-      border: 1.5px solid var(--sk-border);
-      border-radius: var(--radius);
-      outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--sk-border-focus);
-      box-shadow: 0 0 0 3px rgba(0, 155, 77, 0.18);
-    }
-
-    textarea {
-      resize: vertical;
-      min-height: 115px;
-      line-height: 1.45;
-    }
-
-    .btn {
-      width: 100%;
-      padding: 13px 16px;
-      font-size: 0.9rem;
-      font-weight: bold;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      border: none;
-      border-radius: var(--radius);
-      cursor: pointer;
-      transition: background 0.15s, transform 0.06s;
-    }
-
-    .btn:active {
-      transform: scale(0.99);
-    }
-
-    .btn-primary {
-      background: var(--sk-green);
-      color: #FFFFFF;
-    }
-    .btn-primary:hover {
-      background: var(--sk-green-dark);
-    }
-
-    .btn-visitor {
-      background: #F3F4F6;
-      color: var(--sk-dark);
-      border: 1.5px solid var(--sk-border);
-      margin-top: 10px;
-    }
-    .btn-visitor:hover {
-      background: #E5E7EB;
-    }
-
-    /* ================= SHELL DO SISTEMA (ERP HEADER + ABAS) ================= */
-    .erp-topbar {
-      background: var(--sk-dark);
-      color: #FFFFFF;
-      padding: 0 24px;
-      height: 56px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 3px solid var(--sk-green);
-    }
-
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .topbar-logo {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 1.35rem;
-      font-weight: bold;
-      color: #FFFFFF;
-    }
-
-    .topbar-logo-dot {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      background: var(--sk-green);
-      border-radius: 2px;
-    }
-
-    .topbar-divider {
-      width: 1px;
-      height: 22px;
-      background: #4B5563;
-    }
-
-    .badge-role {
-      font-size: 0.74rem;
-      font-weight: bold;
-      padding: 4px 10px;
-      border-radius: 3px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .badge-admin {
-      background: var(--sk-green);
-      color: #FFFFFF;
-    }
-
-    .badge-visitante {
-      background: #F59E0B;
-      color: #111827;
-    }
-
-    .btn-logout {
-      background: var(--sk-dark-sec);
-      color: #F9FAFB;
-      border: 1px solid #4B5563;
-      padding: 7px 14px;
-      border-radius: var(--radius);
-      font-size: 0.8rem;
-      font-weight: bold;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-    .btn-logout:hover {
-      background: #374151;
-    }
-
-    .tabs-bar {
-      background: #FFFFFF;
-      border-bottom: 1px solid var(--sk-border);
-      display: flex;
-      padding: 0 24px;
-      gap: 4px;
-      overflow-x: auto;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-    }
-
-    .tab-btn {
-      padding: 14px 20px;
-      font-size: 0.84rem;
-      font-weight: bold;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      background: transparent;
-      border: none;
-      border-bottom: 3px solid transparent;
-      color: var(--sk-text-muted);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: color 0.15s, background 0.15s;
-    }
-
-    .tab-btn:hover {
-      background: #F9FAFB;
-      color: var(--sk-dark);
-    }
-
-    .tab-btn.active {
-      color: var(--sk-green);
-      border-bottom-color: var(--sk-green);
-      background: var(--sk-green-light);
-    }
-
-    .container {
-      max-width: 1240px;
-      margin: 20px auto;
-      padding: 0 16px;
+      background: var(--bg-page);
+      color: var(--text);
+      padding: 24px;
     }
 
     .panel {
-      background: var(--sk-surface);
-      border: 1px solid var(--sk-border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-card);
-      overflow: hidden;
+      max-width: 1100px;
+      margin: 0 auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
     }
 
-    .panel-header-row {
-      background: #F8FAFC;
-      border-bottom: 1px solid var(--sk-border);
-      padding: 14px 22px;
+    .header {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .panel-title-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .panel-accent-bar {
-      width: 4px;
-      height: 20px;
-      background: var(--sk-green);
-      border-radius: 2px;
-    }
-
-    .panel-title {
-      margin: 0;
-      font-size: 1.05rem;
-      font-weight: bold;
-      color: var(--sk-dark);
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-
-    .panel-body {
-      padding: 22px;
-    }
-
-    .form-grid-erp {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-
-    @media (max-width: 680px) {
-      .form-grid-erp {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* BARRA DE EXPORTAÇÃO COM SELETOR DE PERÍODO */
-    .export-controls {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .export-select {
-      width: auto;
-      min-width: 155px;
-      padding: 8px 10px;
-      font-size: 0.8rem;
-      font-weight: bold;
-      text-transform: uppercase;
-    }
-
-    .btn-excel {
-      background: var(--sk-green);
-      color: #FFFFFF;
-      border: 1px solid var(--sk-green-dark);
-      padding: 9px 15px;
-      border-radius: var(--radius);
-      font-weight: bold;
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      cursor: pointer;
-    }
-    .btn-excel:hover {
-      background: var(--sk-green-dark);
-    }
-
-    /* BLOCO DE IMPORTAÇÃO EM MASSA (ADMIN) */
-    .bulk-box {
-      margin-top: 26px;
-      padding-top: 22px;
-      border-top: 2px dashed var(--sk-border);
-    }
-
-    .bulk-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .bulk-title {
-      margin: 0;
-      font-size: 0.96rem;
-      font-weight: bold;
-      color: var(--sk-dark);
-      text-transform: uppercase;
-    }
-
-    .bulk-hint {
-      font-size: 0.8rem;
-      color: var(--sk-text-muted);
-      font-weight: bold;
-      margin-bottom: 10px;
-    }
-
-    .bulk-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 12px;
-    }
-
-    @media (max-width: 640px) {
-      .bulk-actions {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .btn-secondary-dark {
-      background: var(--sk-dark);
-      color: #FFFFFF;
-      border: 1px solid var(--sk-dark);
-      padding: 12px 14px;
-      border-radius: var(--radius);
-      font-size: 0.84rem;
-      font-weight: bold;
-      text-transform: uppercase;
-      cursor: pointer;
-      width: 100%;
-    }
-    .btn-secondary-dark:hover {
-      background: var(--sk-dark-sec);
-    }
-
-    .alert-box {
-      display: none;
-      background: var(--sk-red-bg);
-      border: 1px solid #F8B4B4;
-      border-left: 5px solid var(--sk-red);
-      color: var(--sk-red);
-      padding: 12px 14px;
-      border-radius: var(--radius);
-      font-weight: bold;
       margin-bottom: 18px;
-      font-size: 0.9rem;
     }
 
-    .confirm-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(17, 24, 39, 0.78);
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 1000;
-    }
-
-    .confirm-card {
-      background: #FFFFFF;
-      border: 1px solid var(--sk-border);
-      border-top: 5px solid var(--sk-green);
-      border-radius: var(--radius);
-      width: 100%;
-      max-width: 520px;
-      box-shadow: var(--shadow-modal);
-      overflow: hidden;
-    }
-
-    .confirm-header {
-      background: #F8FAFC;
-      padding: 14px 20px;
-      border-bottom: 1px solid var(--sk-border);
-    }
-
-    .confirm-header h3 {
-      margin: 0;
-      font-size: 1.05rem;
-      font-weight: bold;
-      color: var(--sk-dark);
-      text-transform: uppercase;
-    }
-
-    .confirm-body {
-      padding: 20px;
-    }
-
-    .summary-item {
-      padding: 10px 12px;
-      background: #F9FAFB;
-      border: 1px solid #E5E7EB;
-      border-left: 3px solid var(--sk-green);
-      border-radius: var(--radius);
-      margin-bottom: 10px;
-    }
-
-    .summary-item small {
-      display: block;
-      font-weight: bold;
-      color: var(--sk-text-muted);
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      margin-bottom: 2px;
-    }
-
-    .summary-item strong {
-      font-size: 1.05rem;
-      color: var(--sk-text);
-    }
-
-    .confirm-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 18px;
-    }
-
-    .btn-store {
-      background: var(--sk-green);
-      color: #FFFFFF;
-    }
-    .btn-store:hover {
-      background: var(--sk-green-dark);
-    }
-
-    .btn-edit {
-      background: var(--sk-amber);
-      color: #FFFFFF;
-    }
-    .btn-edit:hover {
-      background: #B45309;
-    }
-
-    .filters-bar {
-      background: #F8FAFC;
-      border: 1px solid #E5E7EB;
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 16px;
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr 1fr auto;
-      gap: 12px;
-      align-items: end;
-    }
-
-    @media (max-width: 920px) {
-      .filters-bar {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    @media (max-width: 580px) {
-      .filters-bar {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .record-counter {
-      font-size: 0.82rem;
-      font-weight: bold;
-      color: var(--sk-text-muted);
-      margin-bottom: 10px;
-      text-transform: uppercase;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--sk-border);
-      border-radius: var(--radius);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.92rem;
-    }
-
-    th, td {
-      padding: 11px 14px;
-      text-align: left;
-      border-bottom: 1px solid #E5E7EB;
-    }
-
-    th {
-      background: var(--sk-dark);
-      color: #FFFFFF;
-      font-weight: bold;
-      text-transform: uppercase;
-      font-size: 0.78rem;
+    .title {
+      font-size: 16px;
+      font-weight: 700;
       letter-spacing: 0.4px;
-      border-right: 1px solid #374151;
-    }
-
-    td {
-      border-right: 1px solid #F3F4F6;
-      color: var(--sk-text);
-    }
-
-    tbody tr:nth-child(even) {
-      background: #F9FAFB;
-    }
-
-    tbody tr:hover {
-      background: var(--sk-green-light);
-    }
-
-    .actions-cell {
-      display: flex;
-      gap: 6px;
-    }
-
-    .btn-row-edit {
-      background: var(--sk-amber);
-      color: #FFFFFF;
-      border: none;
-      padding: 6px 10px;
-      border-radius: 3px;
-      font-size: 0.78rem;
-      font-weight: bold;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-    .btn-row-edit:hover {
-      background: #B45309;
-    }
-
-    .btn-del {
-      background: var(--sk-red);
-      color: #FFFFFF;
-      border: none;
-      padding: 6px 10px;
-      border-radius: 3px;
-      font-size: 0.78rem;
-      font-weight: bold;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-    .btn-del:hover {
-      background: #9B1C1C;
-    }
-
-    /* ================= DASHBOARD MODERNO ESCURO NEON ================= */
-    .neon-panel {
-      background: var(--neon-bg);
-      border: 1px solid var(--neon-border);
-      border-radius: 8px;
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
-      overflow: hidden;
-      color: var(--neon-text);
-    }
-
-    .neon-header-row {
-      background: linear-gradient(90deg, #0D1424 0%, #131E36 100%);
-      border-bottom: 1px solid var(--neon-border);
-      padding: 16px 22px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .neon-accent-bar {
-      width: 5px;
-      height: 22px;
-      background: var(--neon-cyan);
-      box-shadow: 0 0 10px var(--neon-cyan);
-      border-radius: 2px;
-    }
-
-    .neon-title {
-      margin: 0;
-      font-size: 1.08rem;
-      font-weight: bold;
-      color: #FFFFFF;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-    }
-
-    .neon-body {
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .neon-period-bar {
-      background: #0D1424;
-      border: 1px solid rgba(0, 240, 255, 0.28);
-      border-radius: 8px;
-      padding: 14px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .neon-period-label {
-      font-size: 0.78rem;
-      font-weight: bold;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--neon-cyan);
-    }
-
-    .neon-period-select {
-      width: auto;
-      min-width: 190px;
-      background: #111A2E;
-      color: var(--neon-text);
-      border: 1px solid var(--neon-cyan);
-      padding: 8px 12px;
-      font-size: 0.82rem;
-      font-weight: bold;
       text-transform: uppercase;
     }
 
-    .neon-hero-card {
-      background: radial-gradient(circle at top right, rgba(0, 240, 255, 0.12), transparent 55%), var(--neon-card);
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      box-shadow: 0 0 22px rgba(0, 240, 255, 0.10);
-      border-radius: 8px;
-      padding: 20px;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 18px;
-      align-items: center;
-    }
-
-    @media (max-width: 780px) {
-      .neon-hero-card {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .neon-kpi-tag {
-      font-size: 0.74rem;
-      font-weight: bold;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--neon-cyan);
-    }
-
-    .neon-kpi-number {
-      font-size: 3rem;
-      font-weight: bold;
-      color: var(--neon-green);
-      text-shadow: 0 0 16px rgba(0, 255, 148, 0.35);
-      line-height: 1.05;
-      margin: 6px 0;
-    }
-
-    .neon-kpi-desc {
-      font-size: 0.86rem;
-      font-weight: bold;
-      color: var(--neon-muted);
-    }
-
-    .neon-mode-btns {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .btn-neon-mode {
-      background: #0D1424;
-      color: var(--neon-text);
-      border: 1px solid #2A3F66;
-      padding: 10px 14px;
-      border-radius: 5px;
-      font-size: 0.78rem;
-      font-weight: bold;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .btn-neon-mode:hover {
-      border-color: var(--neon-cyan);
-      color: var(--neon-cyan);
-    }
-
-    .btn-neon-mode.active {
-      background: rgba(0, 240, 255, 0.16);
-      border-color: var(--neon-cyan);
-      color: var(--neon-cyan);
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.28);
-    }
-
-    .neon-date-inline {
-      width: auto;
-      background: #090E1A;
-      color: var(--neon-text);
-      border: 1px solid var(--neon-cyan);
-      padding: 8px 10px;
-      font-size: 0.82rem;
-    }
-
-    /* MÉTRICAS DA QUALIDADE (CEP / ESTABILIDADE) */
-    .quality-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-    }
-
-    .quality-kpi {
-      background: #0D1424;
-      border: 1px solid var(--neon-border);
-      border-top: 3px solid var(--neon-cyan);
+    .badge {
+      background: rgba(245, 196, 0, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(245, 196, 0, 0.45);
+      padding: 4px 10px;
       border-radius: 6px;
-      padding: 12px 14px;
+      font-size: 12px;
+      font-weight: 700;
     }
 
-    .quality-kpi small {
-      display: block;
-      font-size: 0.68rem;
-      font-weight: bold;
-      text-transform: uppercase;
-      color: var(--neon-muted);
-      letter-spacing: 0.4px;
-    }
-
-    .quality-kpi strong {
-      display: block;
-      font-size: 1.35rem;
-      font-weight: bold;
-      color: #FFFFFF;
-      margin-top: 4px;
-    }
-
-    /* PODIO OURO / PRATA / BRONZE */
-    .podium-strip {
+    .podium {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      gap: 14px;
+      margin-bottom: 18px;
     }
 
-    @media (max-width: 640px) {
-      .podium-strip {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .podium-box {
-      background: #0A0F1C;
-      border: 1px solid #243656;
-      border-radius: 6px;
-      padding: 9px 12px;
+    .podium-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
     }
 
-    .podium-gold { border-left: 4px solid var(--neon-gold); }
-    .podium-silver { border-left: 4px solid var(--neon-silver); }
-    .podium-bronze { border-left: 4px solid var(--neon-bronze); }
+    .podium-card.gold { border-left: 3px solid var(--gold); }
+    .podium-card.silver { border-left: 3px solid var(--silver); }
+    .podium-card.bronze { border-left: 3px solid var(--bronze); }
 
-    .podium-medal {
-      font-size: 0.72rem;
-      font-weight: bold;
-      text-transform: uppercase;
+    .podium-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
     }
-    .podium-gold .podium-medal { color: var(--neon-gold); }
-    .podium-silver .podium-medal { color: var(--neon-silver); }
-    .podium-bronze .podium-medal { color: var(--neon-bronze); }
+
+    .gold .podium-label { color: var(--gold); }
+    .silver .podium-label { color: var(--silver); }
+    .bronze .podium-label { color: var(--bronze); }
 
     .podium-name {
-      font-size: 0.84rem;
-      font-weight: bold;
-      color: #FFFFFF;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: 15px;
+      font-weight: 700;
     }
 
-    .podium-val {
-      font-size: 0.92rem;
-      font-weight: bold;
-      color: var(--neon-cyan);
+    .podium-score {
+      font-size: 22px;
+      font-weight: 800;
     }
 
-    .neon-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
+    .gold .podium-score { color: var(--gold); }
+    .silver .podium-score { color: var(--silver); }
+    .bronze .podium-score { color: var(--bronze); }
 
-    @media (max-width: 940px) {
-      .neon-grid-2 {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .neon-card {
-      background: var(--neon-card);
-      border: 1px solid var(--neon-border);
+    .filters {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
       border-radius: 8px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .neon-card-head {
-      background: #0D1424;
-      border-bottom: 1px solid var(--neon-border);
-      padding: 13px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .neon-card-title {
-      margin: 0;
-      font-size: 0.88rem;
-      font-weight: bold;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #FFFFFF;
-    }
-
-    .neon-badge-cyan {
-      background: rgba(0, 240, 255, 0.14);
-      color: var(--neon-cyan);
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      font-size: 0.7rem;
-      font-weight: bold;
-      padding: 3px 8px;
-      border-radius: 4px;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    .neon-badge-pink {
-      background: rgba(255, 42, 133, 0.14);
-      color: var(--neon-pink);
-      border: 1px solid rgba(255, 42, 133, 0.35);
-      font-size: 0.7rem;
-      font-weight: bold;
-      padding: 3px 8px;
-      border-radius: 4px;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    .neon-badge-gold {
-      background: rgba(255, 215, 0, 0.15);
-      color: var(--neon-gold);
-      border: 1px solid rgba(255, 215, 0, 0.4);
-      font-size: 0.7rem;
-      font-weight: bold;
-      padding: 3px 8px;
-      border-radius: 4px;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    .neon-card-body {
-      padding: 16px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      flex: 1;
-    }
-
-    .neon-filters {
-      background: #0A0F1C;
-      border: 1px solid var(--neon-border);
-      border-radius: 6px;
-      padding: 12px;
+      padding: 14px 16px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-      gap: 10px;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 14px;
       align-items: end;
+      margin-bottom: 20px;
     }
 
-    .neon-filters label {
-      color: var(--neon-muted);
-      font-size: 0.72rem;
-    }
-
-    .neon-filters input,
-    .neon-filters select {
-      background: #111A2E;
-      color: var(--neon-text);
-      border: 1px solid #263859;
-      padding: 9px 10px;
-      font-size: 0.86rem;
-    }
-
-    .neon-filters input:focus,
-    .neon-filters select:focus {
-      border-color: var(--neon-cyan);
-      box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.2);
-    }
-
-    .btn-neon-reset {
-      background: #16223B;
-      color: var(--neon-text);
-      border: 1px solid #2E446E;
-      padding: 9px 10px;
-      border-radius: 4px;
-      font-size: 0.74rem;
-      font-weight: bold;
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
       text-transform: uppercase;
-      cursor: pointer;
-      height: 37px;
-    }
-    .btn-neon-reset:hover {
-      border-color: var(--neon-pink);
-      color: var(--neon-pink);
     }
 
-    .neon-chart-box {
-      position: relative;
-      height: 295px;
+    .field input,
+    .field select {
       width: 100%;
+      background: #08101e;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 13px;
     }
 
-    .hidden {
-      display: none !important;
+    .btn-clear {
+      background: #132238;
+      color: var(--text);
+      border: 1px solid #264066;
+      border-radius: 6px;
+      padding: 9px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .chart-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px 16px 12px;
+    }
+
+    .chart-area {
+      position: relative;
+      height: 300px;
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      padding: 24px 12px 10px 36px;
+      border-bottom: 1px solid var(--border);
+      background-image: repeating-linear-gradient(
+        to top,
+        rgba(143, 163, 191, 0.12) 0px,
+        rgba(143, 163, 191, 0.12) 1px,
+        transparent 1px,
+        transparent 28px
+      );
+    }
+
+    .bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .bar-val {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .bar {
+      width: 68%;
+      max-width: 56px;
+      border-radius: 4px 4px 0 0;
+      background: var(--cyan);
+      transition: height 0.25s ease;
+    }
+
+    .bar.gold { background: var(--gold); }
+    .bar.silver { background: var(--silver); }
+    .bar.bronze { background: var(--bronze); }
+
+    .x-labels {
+      display: flex;
+      gap: 12px;
+      padding: 12px 12px 4px 36px;
+    }
+
+    .x-label {
+      flex: 1;
+      font-size: 11px;
+      color: var(--text);
+      text-align: right;
+      transform: rotate(-28deg);
+      transform-origin: top right;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 820px) {
+      .podium { grid-template-columns: 1fr; }
+      .filters { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+  <section class="panel">
+    <div class="header">
+      <h1 class="title">Ranking Consultores (Ouro • Prata • Bronze)</h1>
+      <span class="badge">1º • 2º • 3º</span>
+    </div>
 
-  <!-- TELA 1: LOGIN OU VISITANTE -->
-  <section id="loginScreen" class="auth-wrapper">
-    <div class="auth-card">
-      <div class="brand-header">
-        <div class="brand-mark">m</div>
-        <h1 class="brand-title">m-izel</h1>
-      </div>
-      <p class="brand-subtitle">Sistema Integrado de Captação de Leads</p>
-
-      <div id="loginError" class="alert-box"></div>
-
-      <div class="form-group">
-        <label for="loginUser">Usuário</label>
-        <input type="text" id="loginUser" placeholder="Informe seu login" autocomplete="off" />
+    <div class="podium">
+      <div class="podium-card gold">
+        <div>
+          <div class="podium-label">1º OURO</div>
+          <div class="podium-name">Camila Fernandes</div>
+        </div>
+        <div class="podium-score">9</div>
       </div>
 
-      <div class="form-group">
-        <label for="loginPass">Senha (somente números)</label>
-        <input
-          type="password"
-          id="loginPass"
-          inputmode="numeric"
-          pattern="[0-9]*"
-          placeholder="••••••"
-          oninput="this.value = this.value.replace(/\D/g, '')"
-        />
+      <div class="podium-card silver">
+        <div>
+          <div class="podium-label">2º PRATA</div>
+          <div class="podium-name">Rodrigo Almeida</div>
+        </div>
+        <div class="podium-score">7</div>
       </div>
 
-      <button class="btn btn-primary" onclick="fazerLogin()">Acessar Sistema</button>
-      <button class="btn btn-visitor" onclick="entrarVisitante()">Entrar como Visitante</button>
+      <div class="podium-card bronze">
+        <div>
+          <div class="podium-label">3º BRONZE</div>
+          <div class="podium-name">Juliana Martins</div>
+        </div>
+        <div class="podium-score">6</div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <div class="field">
+        <label for="dataInicial">Data Inicial</label>
+        <input type="date" id="dataInicial" />
+      </div>
+      <div class="field">
+        <label for="dataFinal">Data Final</label>
+        <input type="date" id="dataFinal" />
+      </div>
+      <div class="field">
+        <label for="ordenacao">Ordenação</label>
+        <select id="ordenacao">
+          <option value="desc" selected>Maior volume</option>
+          <option value="asc">Menor volume</option>
+        </select>
+      </div>
+      <button type="button" class="btn-clear" id="btnLimpar">Limpar</button>
+    </div>
+
+    <!-- Legenda amarela removida conforme solicitado -->
+
+    <div class="chart-box">
+      <div class="chart-area" id="chartArea"></div>
+      <div class="x-labels" id="xLabels"></div>
     </div>
   </section>
-
-  <!-- TELA 2: SISTEMA PRINCIPAL -->
-  <section id="appScreen" class="hidden">
-    <header class="erp-topbar">
-      <div class="topbar-left">
-        <div class="topbar-logo">
-          <span class="topbar-logo-dot"></span>
-          <span>m-izel</span>
-        </div>
-        <div class="topbar-divider"></div>
-        <span id="roleBadge" class="badge-role"></span>
-      </div>
-      <button class="btn-logout" onclick="sair()">Encerrar Sessão</button>
-    </header>
-
-    <nav class="tabs-bar">
-      <button id="tabBtnInsercao" class="tab-btn active" onclick="mudarAba('insercao')">
-        ÁREA DE INSERÇÃO DE DADOS
-      </button>
-      <button id="tabBtnConsulta" class="tab-btn" onclick="mudarAba('consulta')">
-        CONSULTA E FILTROS
-      </button>
-      <button id="tabBtnDashboard" class="tab-btn" onclick="mudarAba('dashboard')">
-        DASHBOARD
-      </button>
-    </nav>
-
-    <div class="container">
-      <!-- ABA 1: ÁREA DE INSERÇÃO DE DADOS -->
-      <div id="abaInsercao" class="panel">
-        <div class="panel-header-row">
-          <div class="panel-title-group">
-            <span class="panel-accent-bar"></span>
-            <h2 class="panel-title">ÁREA DE INSERÇÃO DE DADOS</h2>
-          </div>
-        </div>
-
-        <div class="panel-body">
-          <div id="formAlert" class="alert-box"></div>
-
-          <div class="form-grid-erp">
-            <div class="form-group">
-              <label for="campoLeads">LEADS</label>
-              <input type="text" id="campoLeads" placeholder="Nome completo do lead" />
-            </div>
-
-            <div class="form-group">
-              <label for="campoConsultor">CONSULTOR</label>
-              <input type="text" id="campoConsultor" placeholder="Nome do consultor responsável" />
-            </div>
-
-            <div class="form-group">
-              <label for="campoContato">CONTATO (11 dígitos: DDD + 9 + 8 números)</label>
-              <input
-                type="tel"
-                id="campoContato"
-                inputmode="numeric"
-                maxlength="11"
-                placeholder="Ex: 92991234567"
-                oninput="this.value = this.value.replace(/\D/g, '').slice(0, 11)"
-              />
-            </div>
-
-            <div class="form-group">
-              <label for="campoData">DATA (Preenchimento Manual)</label>
-              <input type="date" id="campoData" />
-            </div>
-          </div>
-
-          <div style="margin-top: 8px;">
-            <button class="btn btn-primary" onclick="validarEConfirmar()">FINALIZAR</button>
-          </div>
-
-          <!-- BLOCO ADMINISTRADOR: COPIAR/COLAR VÁRIOS DADOS OU IMPORTAR PLANILHA -->
-          <div class="bulk-box">
-            <div class="bulk-head">
-              <h3 class="bulk-title">Alimentação em Lote (Copiar e Colar ou Planilha Pronta)</h3>
-            </div>
-            <div class="bulk-hint">
-              Cole linhas no formato: <strong>LEADS | CONTATO (11 dígitos) | CONSULTOR | DATA (AAAA-MM-DD ou DD/MM/AAAA)</strong> (separadas por TAB, ; ou |) ou selecione uma planilha (.xlsx, .xls, .csv).
-            </div>
-
-            <div class="form-group" style="margin-bottom: 10px;">
-              <textarea
-                id="textoLote"
-                placeholder="Ex:
-João Silva	92991234567	Carlos	2026-12-11
-Maria Souza	92998765432	Ana	11/12/2026"
-              ></textarea>
-            </div>
-
-            <div class="bulk-actions">
-              <button class="btn-secondary-dark" onclick="processarTextoEmLote()">
-                Conferir Dados Colados
-              </button>
-              <label class="btn-excel" style="display:flex; align-items:center; justify-content:center; margin:0; padding:12px 14px; text-align:center;">
-                Importar Planilha (.xlsx / .csv)
-                <input type="file" id="inputPlanilha" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importarPlanilhaArquivo(event)" />
-              </label>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ABA 2: CONSULTA E FILTROS -->
-      <div id="abaConsulta" class="panel hidden">
-        <div class="panel-header-row">
-          <div class="panel-title-group">
-            <span class="panel-accent-bar"></span>
-            <h2 class="panel-title">CONSULTA E FILTROS</h2>
-          </div>
-
-          <div class="export-controls">
-            <select id="periodoExportConsulta" class="export-select" title="Período do documento Excel">
-              <option value="TODOS">Documento: Todos</option>
-              <option value="SEMANA">Documento: Semana</option>
-              <option value="MES">Documento: Mês</option>
-              <option value="ANO">Documento: Ano</option>
-            </select>
-            <button class="btn-excel" onclick="exportarExcel('periodoExportConsulta')">Exportar Excel (LEADS.xlsx)</button>
-          </div>
-        </div>
-
-        <div class="panel-body">
-          <div class="filters-bar">
-            <div>
-              <label for="filtroTexto">Pesquisar Lead, Consultor ou Contato</label>
-              <input type="text" id="filtroTexto" placeholder="Digite para filtrar..." oninput="renderizarTabela()" />
-            </div>
-            <div>
-              <label for="filtroDataInicio">Data Inicial</label>
-              <input type="date" id="filtroDataInicio" onchange="renderizarTabela()" />
-            </div>
-            <div>
-              <label for="filtroDataFim">Data Final</label>
-              <input type="date" id="filtroDataFim" onchange="renderizarTabela()" />
-            </div>
-            <div>
-              <label for="filtroPeriodoConsulta">Período Rápido</label>
-              <select id="filtroPeriodoConsulta" onchange="sincronizarPeriodoConsulta()">
-                <option value="TODOS">Todos</option>
-                <option value="SEMANA">Últimos 7 dias</option>
-                <option value="MES">Mês atual</option>
-                <option value="ANO">Ano atual</option>
-              </select>
-            </div>
-            <div>
-              <button class="btn btn-visitor" style="margin:0; padding: 11px 16px;" onclick="limparFiltros()">Limpar Filtros</button>
-            </div>
-          </div>
-
-          <div id="contadorRegistros" class="record-counter">Total de registros: 0</div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>LEADS</th>
-                  <th>CONTATO</th>
-                  <th>CONSULTOR</th>
-                  <th>DATA / HORA</th>
-                  <th id="colAcoes">AÇÕES</th>
-                </tr>
-              </thead>
-              <tbody id="tabelaCorpo"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- ABA 3: DASHBOARD ESCURO NEON + FERRAMENTAS DA QUALIDADE -->
-      <div id="abaDashboard" class="neon-panel hidden">
-        <div class="neon-header-row">
-          <div class="panel-title-group">
-            <span class="neon-accent-bar"></span>
-            <h2 class="neon-title">DASHBOARD NEON • QUALIDADE & INTELIGÊNCIA DE LEADS</h2>
-          </div>
-
-          <div class="export-controls">
-            <select id="periodoExportDash" class="export-select" style="background:#111A2E; color:#F1F5F9; border-color:#2A3F66;" title="Período do documento Excel">
-              <option value="TODOS">Documento: Todos</option>
-              <option value="SEMANA">Documento: Semana</option>
-              <option value="MES">Documento: Mês</option>
-              <option value="ANO">Documento: Ano</option>
-            </select>
-            <button class="btn-excel" onclick="exportarExcel('periodoExportDash')">Exportar Excel (LEADS.xlsx)</button>
-          </div>
-        </div>
-
-        <div class="neon-body">
-          <!-- SELETOR DE PERÍODO PARA O DASHBOARD E DOCUMENTOS -->
-          <div class="neon-period-bar">
-            <span class="neon-period-label">PERÍODO DO DASHBOARD E DOCUMENTOS:</span>
-            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-              <select id="dashPeriodoGlobal" class="neon-period-select" onchange="sincronizarPeriodoDashboard()">
-                <option value="TODOS">Todos os Períodos</option>
-                <option value="SEMANA">Últimos 7 Dias (Semana)</option>
-                <option value="MES">Mês Atual</option>
-                <option value="ANO">Ano Atual</option>
-              </select>
-              <span id="dashPeriodoResumo" style="font-size:0.8rem; font-weight:bold; color:#94A3B8;"></span>
-            </div>
-          </div>
-
-          <!-- DESTAQUE: TOTAL DE LEADS COM BOTÕES HOJE, SELECIONAR DATA E TOTAL -->
-          <div class="neon-hero-card">
-            <div>
-              <div class="neon-kpi-tag">TOTAL DE LEADS EM DESTAQUE</div>
-              <div id="dashDestaqueNumero" class="neon-kpi-number">0</div>
-              <div id="dashDestaqueDescricao" class="neon-kpi-desc">Modo: Total Geral</div>
-            </div>
-
-            <div class="neon-mode-btns">
-              <button id="btnModoHoje" class="btn-neon-mode" onclick="setModoDestaque('HOJE')">HOJE</button>
-              <button id="btnModoData" class="btn-neon-mode" onclick="setModoDestaque('DATA')">SELECIONAR DATA</button>
-              <input
-                type="date"
-                id="dashDataSelecionada"
-                class="neon-date-inline hidden"
-                onchange="atualizarDashboard()"
-              />
-              <button id="btnModoTotal" class="btn-neon-mode active" onclick="setModoDestaque('TOTAL')">TOTAL</button>
-            </div>
-          </div>
-
-          <!-- FAIXA DE INDICADORES DA QUALIDADE (CEP / ESTABILIDADE) -->
-          <div class="quality-strip">
-            <div class="quality-kpi">
-              <small>MÉDIA DIÁRIA (X̄)</small>
-              <strong id="cepMedia">0.0</strong>
-            </div>
-            <div class="quality-kpi">
-              <small>DESVIO PADRÃO (σ)</small>
-              <strong id="cepDesvio">0.0</strong>
-            </div>
-            <div class="quality-kpi">
-              <small>LIM. SUPERIOR CONTROLE (LSC)</small>
-              <strong id="cepLsc" style="color: var(--neon-pink);">0.0</strong>
-            </div>
-            <div class="quality-kpi">
-              <small>LIM. INFERIOR CONTROLE (LIC)</small>
-              <strong id="cepLic" style="color: var(--neon-cyan);">0.0</strong>
-            </div>
-            <div class="quality-kpi">
-              <small>PICO NO PERÍODO</small>
-              <strong id="cepPico" style="color: var(--neon-green);">0</strong>
-            </div>
-          </div>
-
-          <!-- LINHA 1: RANKING OURO/PRATA/BRONZE (BARRA VERTICAL) + HISTOGRAMA DE PICOS -->
-          <div class="neon-grid-2">
-            <!-- RANKING POR CONSULTOR (OURO, PRATA, BRONZE + VALORES NO TOPO) -->
-            <div class="neon-card">
-              <div class="neon-card-head">
-                <h3 class="neon-card-title">Ranking Consultores (Ouro • Prata • Bronze)</h3>
-                <span class="neon-badge-gold">1º • 2º • 3º</span>
-              </div>
-              <div class="neon-card-body">
-                <div class="podium-strip">
-                  <div class="podium-box podium-gold">
-                    <div style="min-width:0;">
-                      <div class="podium-medal">🥇 1º OURO</div>
-                      <div id="podOuroNome" class="podium-name">-</div>
-                    </div>
-                    <div id="podOuroQtd" class="podium-val">0</div>
-                  </div>
-                  <div class="podium-box podium-silver">
-                    <div style="min-width:0;">
-                      <div class="podium-medal">🥈 2º PRATA</div>
-                      <div id="podPrataNome" class="podium-name">-</div>
-                    </div>
-                    <div id="podPrataQtd" class="podium-val">0</div>
-                  </div>
-                  <div class="podium-box podium-bronze">
-                    <div style="min-width:0;">
-                      <div class="podium-medal">🥉 3º BRONZE</div>
-                      <div id="podBronzeNome" class="podium-name">-</div>
-                    </div>
-                    <div id="podBronzeQtd" class="podium-val">0</div>
-                  </div>
-                </div>
-
-                <div class="neon-filters">
-                  <div>
-                    <label for="rankInicio">Data Inicial</label>
-                    <input type="date" id="rankInicio" onchange="atualizarDashboard()" />
-                  </div>
-                  <div>
-                    <label for="rankFim">Data Final</label>
-                    <input type="date" id="rankFim" onchange="atualizarDashboard()" />
-                  </div>
-                  <div>
-                    <label for="rankOrdem">Ordenação</label>
-                    <select id="rankOrdem" onchange="atualizarDashboard()">
-                      <option value="desc">Maior volume</option>
-                      <option value="asc">Menor volume</option>
-                      <option value="alpha">Ordem A-Z</option>
-                    </select>
-                  </div>
-                  <div>
-                    <button class="btn-neon-reset" onclick="resetarRanking()">Limpar</button>
-                  </div>
-                </div>
-
-                <div class="neon-chart-box">
-                  <canvas id="graficoRankingVertical"></canvas>
-                </div>
-              </div>
-            </div>
-
-            <!-- HISTOGRAMA DE FREQUÊNCIA / PICOS (DIAS, SEMANAS, MESES) -->
-            <div class="neon-card">
-              <div class="neon-card-head">
-                <h3 class="neon-card-title">Histograma de Distribuição & Picos</h3>
-                <span class="neon-badge-cyan">Histograma</span>
-              </div>
-              <div class="neon-card-body">
-                <div class="neon-filters">
-                  <div>
-                    <label for="histAgrupamento">Agrupar Picos Por</label>
-                    <select id="histAgrupamento" onchange="atualizarDashboard()">
-                      <option value="DIA">Dias (Cronológico)</option>
-                      <option value="SEMANA">Semanas do Ano</option>
-                      <option value="MES">Meses</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label for="histConsultor">Consultor</label>
-                    <select id="histConsultor" onchange="atualizarDashboard()">
-                      <option value="">Todos</option>
-                    </select>
-                  </div>
-                  <div>
-                    <button class="btn-neon-reset" onclick="resetarHistograma()">Limpar</button>
-                  </div>
-                </div>
-
-                <div class="neon-chart-box">
-                  <canvas id="graficoHistograma"></canvas>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- LINHA 2: FERRAMENTAS DA QUALIDADE — DIAGRAMA DE PARETO (80/20) + GRÁFICO DE CONTROLE (CEP) -->
-          <div class="neon-grid-2">
-            <!-- DIAGRAMA DE PARETO (80/20) -->
-            <div class="neon-card">
-              <div class="neon-card-head">
-                <h3 class="neon-card-title">Diagrama de Pareto (80/20 por Consultor)</h3>
-                <span class="neon-badge-gold">80 / 20</span>
-              </div>
-              <div class="neon-card-body">
-                <div class="neon-chart-box">
-                  <canvas id="graficoPareto"></canvas>
-                </div>
-              </div>
-            </div>
-
-            <!-- GRÁFICO DE CONTROLE ESTATÍSTICO DE PROCESSO (CEP / X-BARRA) -->
-            <div class="neon-card">
-              <div class="neon-card-head">
-                <h3 class="neon-card-title">Gráfico de Controle Estatístico (CEP Diário)</h3>
-                <span class="neon-badge-pink">CEP • ±3σ</span>
-              </div>
-              <div class="neon-card-body">
-                <div class="neon-chart-box">
-                  <canvas id="graficoControleCep"></canvas>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CARTÃO DE CONFERÊNCIA INDIVIDUAL -->
-  <div id="confirmOverlay" class="confirm-overlay">
-    <div class="confirm-card">
-      <div class="confirm-header">
-        <h3>Conferir Dados Coletados</h3>
-      </div>
-      <div class="confirm-body">
-        <div class="summary-item">
-          <small>LEADS</small>
-          <strong id="revLeads"></strong>
-        </div>
-        <div class="summary-item">
-          <small>CONSULTOR</small>
-          <strong id="revConsultor"></strong>
-        </div>
-        <div class="summary-item">
-          <small>CONTATO</small>
-          <strong id="revContato"></strong>
-        </div>
-        <div class="summary-item">
-          <small>DATA INFORMADA</small>
-          <strong id="revData"></strong>
-        </div>
-
-        <div class="confirm-actions">
-          <button class="btn btn-edit" onclick="corrigirDados()">CORRIGIR</button>
-          <button id="btnArmazenar" class="btn btn-store" onclick="armazenarNoBanco()">ARMAZENAR</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- CARTÃO DE CONFERÊNCIA EM LOTE (COPIAR/COLAR OU PLANILHA) -->
-  <div id="loteOverlay" class="confirm-overlay">
-    <div class="confirm-card" style="max-width: 660px;">
-      <div class="confirm-header">
-        <h3>Conferir Registros em Lote</h3>
-      </div>
-      <div class="confirm-body">
-        <div id="loteAlert" class="alert-box"></div>
-        <div id="loteResumoTexto" style="font-weight:bold; font-size:0.9rem; margin-bottom:12px;"></div>
-        <div class="table-wrap" style="max-height: 260px; overflow-y:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>LEADS</th>
-                <th>CONTATO</th>
-                <th>CONSULTOR</th>
-                <th>DATA</th>
-              </tr>
-            </thead>
-            <tbody id="lotePreviewCorpo"></tbody>
-          </table>
-        </div>
-
-        <div class="confirm-actions">
-          <button class="btn btn-edit" onclick="fecharLoteModal()">CORRIGIR / CANCELAR</button>
-          <button id="btnSalvarLote" class="btn btn-store" onclick="confirmarArmazenarLote()">ARMAZENAR TODOS</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL DE EDIÇÃO (SOMENTE ADMINISTRADOR) -->
-  <div id="editOverlay" class="confirm-overlay">
-    <div class="confirm-card">
-      <div class="confirm-header">
-        <h3>Editar Registro</h3>
-      </div>
-      <div class="confirm-body">
-        <div id="editAlert" class="alert-box"></div>
-        <input type="hidden" id="editId" />
-
-        <div class="form-group">
-          <label for="editLeads">LEADS</label>
-          <input type="text" id="editLeads" />
-        </div>
-
-        <div class="form-group">
-          <label for="editContato">CONTATO (11 dígitos)</label>
-          <input
-            type="tel"
-            id="editContato"
-            inputmode="numeric"
-            maxlength="11"
-            oninput="this.value = this.value.replace(/\D/g, '').slice(0, 11)"
-          />
-        </div>
-
-        <div class="form-group">
-          <label for="editConsultor">CONSULTOR</label>
-          <input type="text" id="editConsultor" />
-        </div>
-
-        <div class="form-group">
-          <label for="editData">DATA</label>
-          <input type="date" id="editData" />
-        </div>
-
-        <div class="confirm-actions">
-          <button class="btn btn-visitor" style="margin:0;" onclick="fecharEdicao()">CANCELAR</button>
-          <button id="btnSalvarEdicao" class="btn btn-store" onclick="salvarEdicao()">SALVAR ALTERAÇÕES</button>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <script>
-    let role = null;
-    let registrosCache = [];
-    let lotePendente = [];
-    let modoDestaque = 'TOTAL';
-    let chartRankingVertical = null;
-    let chartHistograma = null;
-    let chartPareto = null;
-    let chartControleCep = null;
-
-    /* Plugin Chart.js para desenhar valores numéricos acima das barras */
-    const pluginValoresNoTopo = {
-      id: 'pluginValoresNoTopo',
-      afterDatasetsDraw(chart) {
-        const { ctx } = chart;
-        chart.data.datasets.forEach((dataset, datasetIndex) => {
-          if (dataset.type === 'line' || dataset.showValue === false) return;
-          const meta = chart.getDatasetMeta(datasetIndex);
-          if (!meta || meta.hidden) return;
-
-          ctx.save();
-          ctx.font = 'bold 12px Arial';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'bottom';
-
-          meta.data.forEach((barElement, index) => {
-            const val = dataset.data[index];
-            if (val === undefined || val === null || val === 0) return;
-            const { x, y } = barElement.tooltipPosition();
-            ctx.fillStyle = '#070B14';
-            ctx.strokeStyle = '#070B14';
-            ctx.lineWidth = 3;
-            ctx.strokeText(String(val), x, y - 5);
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillText(String(val), x, y - 5);
-          });
-
-          ctx.restore();
-        });
-      }
-    };
-
-    Chart.register(pluginValoresNoTopo);
-
-    function obterHoraAtual() {
-      return new Date().toLocaleTimeString('pt-BR', { hour12: false });
-    }
-
-    function obterDataHojeIso() {
-      const agora = new Date();
-      const ano = agora.getFullYear();
-      const mes = String(agora.getMonth() + 1).padStart(2, '0');
-      const dia = String(agora.getDate()).padStart(2, '0');
-      return `${ano}-${mes}-${dia}`;
-    }
-
-    function obterDataHoraDownload() {
-      const agora = new Date();
-      return `${agora.toLocaleDateString('pt-BR')} às ${agora.toLocaleTimeString('pt-BR', { hour12: false })}`;
-    }
-
-    function extrairNomeEHora(consultorBruto) {
-      const match = (consultorBruto || '').match(/^(.*?)\s*\[(\d{2}:\d{2}:\d{2})\]$/);
-      if (match) {
-        return { consultorLimpo: match[1].trim(), hora: match[2] };
-      }
-      return { consultorLimpo: (consultorBruto || '').trim(), hora: '' };
-    }
-
-    function normalizarDataIso(valor) {
-      if (!valor) return '';
-      if (valor instanceof Date && !isNaN(valor)) {
-        const y = valor.getFullYear();
-        const m = String(valor.getMonth() + 1).padStart(2, '0');
-        const d = String(valor.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
-      }
-      const str = String(valor).trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
-      const brMatch = str.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-      if (brMatch) return `${brMatch[3]}-${brMatch[2]}-${brMatch[1]}`;
-      return '';
-    }
-
-    function obterChaveSemana(dataIso) {
-      const [y, m, d] = dataIso.split('-').map(Number);
-      const dt = new Date(Date.UTC(y, m - 1, d));
-      const diaNum = dt.getUTCDay() || 7;
-      dt.setUTCDate(dt.getUTCDate() + 4 - diaNum);
-      const inicioAno = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
-      const semana = Math.ceil((((dt - inicioAno) / 86400000) + 1) / 7);
-      return {
-        chave: `${dt.getUTCFullYear()}-S${String(semana).padStart(2, '0')}`,
-        rotulo: `Sem ${String(semana).padStart(2, '0')}/${String(dt.getUTCFullYear()).slice(-2)}`
-      };
-    }
-
-    function fazerLogin() {
-      const user = document.getElementById('loginUser').value.trim();
-      const pass = document.getElementById('loginPass').value.trim();
-      const errBox = document.getElementById('loginError');
-
-      if (user === 'BCMS95' && pass === '771033') {
-        errBox.style.display = 'none';
-        iniciarSessao('admin');
-      } else {
-        errBox.textContent = 'Login ou senha incorretos. Verifique as credenciais.';
-        errBox.style.display = 'block';
-      }
-    }
-
-    function entrarVisitante() {
-      document.getElementById('loginError').style.display = 'none';
-      iniciarSessao('visitante');
-    }
-
-    function iniciarSessao(perfil) {
-      role = perfil;
-      document.getElementById('loginScreen').classList.add('hidden');
-      document.getElementById('appScreen').classList.remove('hidden');
-
-      const badge = document.getElementById('roleBadge');
-      const tabInsercao = document.getElementById('tabBtnInsercao');
-      const colAcoes = document.getElementById('colAcoes');
-
-      if (role === 'admin') {
-        badge.textContent = 'ADMINISTRADOR • BCMS95';
-        badge.className = 'badge-role badge-admin';
-        tabInsercao.classList.remove('hidden');
-        colAcoes.classList.remove('hidden');
-        mudarAba('insercao');
-      } else {
-        badge.textContent = 'VISITANTE • SOMENTE CONSULTA';
-        badge.className = 'badge-role badge-visitante';
-        tabInsercao.classList.add('hidden');
-        colAcoes.classList.add('hidden');
-        mudarAba('consulta');
-      }
-
-      carregarDados();
-    }
-
-    function sair() {
-      role = null;
-      document.getElementById('loginUser').value = '';
-      document.getElementById('loginPass').value = '';
-      document.getElementById('appScreen').classList.add('hidden');
-      document.getElementById('loginScreen').classList.remove('hidden');
-    }
-
-    function mudarAba(aba) {
-      const btnIns = document.getElementById('tabBtnInsercao');
-      const btnCon = document.getElementById('tabBtnConsulta');
-      const btnDash = document.getElementById('tabBtnDashboard');
-
-      const paneIns = document.getElementById('abaInsercao');
-      const paneCon = document.getElementById('abaConsulta');
-      const paneDash = document.getElementById('abaDashboard');
-
-      btnIns.classList.remove('active');
-      btnCon.classList.remove('active');
-      btnDash.classList.remove('active');
-
-      paneIns.classList.add('hidden');
-      paneCon.classList.add('hidden');
-      paneDash.classList.add('hidden');
-
-      if (aba === 'insercao' && role === 'admin') {
-        btnIns.classList.add('active');
-        paneIns.classList.remove('hidden');
-      } else if (aba === 'dashboard') {
-        btnDash.classList.add('active');
-        paneDash.classList.remove('hidden');
-        carregarDados().then(() => atualizarDashboard());
-      } else {
-        btnCon.classList.add('active');
-        paneCon.classList.remove('hidden');
-        carregarDados();
-      }
-    }
-
-    function validarCampos(leads, consultor, contato, data, alertElement) {
-      if (!leads || !consultor || !contato || !data) {
-        alertElement.textContent = 'ATENÇÃO: Existem campos em branco. Preencha todos os campos antes de continuar.';
-        alertElement.style.display = 'block';
-        return false;
-      }
-
-      if (contato.length < 11) {
-        alertElement.textContent = `ATENÇÃO: O número de celular possui apenas ${contato.length} dígitos. É obrigatório informar 11 números (DDD + 9 + 8 dígitos).`;
-        alertElement.style.display = 'block';
-        return false;
-      }
-
-      if (contato[2] !== '9') {
-        alertElement.textContent = 'ATENÇÃO: Após os 2 dígitos do DDD, o 3º dígito do celular deve ser 9.';
-        alertElement.style.display = 'block';
-        return false;
-      }
-
-      alertElement.style.display = 'none';
-      return true;
-    }
-
-    function validarEConfirmar() {
-      const leads = document.getElementById('campoLeads').value.trim();
-      const consultor = document.getElementById('campoConsultor').value.trim();
-      const contato = document.getElementById('campoContato').value.trim();
-      const data = document.getElementById('campoData').value;
-      const alertBox = document.getElementById('formAlert');
-
-      if (!validarCampos(leads, consultor, contato, data, alertBox)) return;
-
-      document.getElementById('revLeads').textContent = leads;
-      document.getElementById('revConsultor').textContent = consultor;
-      document.getElementById('revContato').textContent = formatarTelefone(contato);
-      document.getElementById('revData').textContent = data.split('-').reverse().join('/');
-
-      document.getElementById('confirmOverlay').style.display = 'flex';
-    }
-
-    function corrigirDados() {
-      document.getElementById('confirmOverlay').style.display = 'none';
-    }
-
-    async function armazenarNoBanco() {
-      const btn = document.getElementById('btnArmazenar');
-      btn.disabled = true;
-      btn.textContent = 'SALVANDO...';
-
-      const horaExata = obterHoraAtual();
-      const consultorDigitado = document.getElementById('campoConsultor').value.trim();
-
-      const payload = {
-        lead_nome: document.getElementById('campoLeads').value.trim(),
-        consultor: `${consultorDigitado} [${horaExata}]`,
-        contato: document.getElementById('campoContato').value.trim(),
-        data_registro: document.getElementById('campoData').value
-      };
-
-      try {
-        const res = await fetch('/api/leads', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-admin-auth': 'BCMS95:771033'
-          },
-          body: JSON.stringify(payload)
-        });
-
-        if (!res.ok) {
-          const err = await res.json();
-          throw new Error(err.error || 'Erro ao salvar.');
-        }
-
-        document.getElementById('campoLeads').value = '';
-        document.getElementById('campoConsultor').value = '';
-        document.getElementById('campoContato').value = '';
-        document.getElementById('campoData').value = '';
-        document.getElementById('confirmOverlay').style.display = 'none';
-
-        alert(`Registro armazenado com sucesso às ${horaExata}!`);
-        await carregarDados();
-      } catch (e) {
-        alert(e.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'ARMAZENAR';
-      }
-    }
-
-    /* ================= IMPORTAÇÃO EM LOTE (COPIAR/COLAR E PLANILHA) ================= */
-    function processarTextoEmLote() {
-      if (role !== 'admin') return;
-      const raw = document.getElementById('textoLote').value.trim();
-      const alertBox = document.getElementById('formAlert');
-
-      if (!raw) {
-        alertBox.textContent = 'ATENÇÃO: Cole pelo menos uma linha de dados antes de conferir.';
-        alertBox.style.display = 'block';
-        return;
-      }
-
-      const linhas = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const validos = [];
-      const erros = [];
-
-      linhas.forEach((linha, idx) => {
-        const partes = linha.split(/\t|\||;/).map(p => p.trim());
-        const lead_nome = partes[0] || '';
-        const contato = (partes[1] || '').replace(/\D/g, '');
-        const consultor = partes[2] || '';
-        const data_registro = normalizarDataIso(partes[3] || '');
-
-        if (!lead_nome || !consultor || !data_registro) {
-          erros.push(`Linha ${idx + 1}: dados incompletos ou data inválida.`);
-          return;
-        }
-        if (contato.length !== 11 || contato[2] !== '9') {
-          erros.push(`Linha ${idx + 1}: contato deve ter 11 dígitos e começar com DDD + 9.`);
-          return;
-        }
-        validos.push({ lead_nome, contato, consultor, data_registro });
-      });
-
-      if (erros.length > 0) {
-        alertBox.textContent = `ATENÇÃO: ${erros.join(' | ')}`;
-        alertBox.style.display = 'block';
-        return;
-      }
-
-      alertBox.style.display = 'none';
-      abrirPreviaLote(validos);
-    }
-
-    function importarPlanilhaArquivo(event) {
-      if (role !== 'admin') return;
-      const file = event.target.files[0];
-      if (!file) return;
-      const alertBox = document.getElementById('formAlert');
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const data = new Uint8Array(e.target.result);
-          const workbook = XLSX.read(data, { type: 'array' });
-          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
-
-          const validos = [];
-          const erros = [];
-
-          rows.forEach((row, idx) => {
-            if (!row || row.every(c => !String(c || '').trim())) return;
-            const c0 = String(row[0] || '').trim();
-            const c1 = String(row[1] || '').replace(/\D/g, '');
-            const c2 = String(row[2] || '').trim();
-            const c3 = normalizarDataIso(row[3]);
-
-            if (idx === 0 && c0.toUpperCase() === 'LEADS') return;
-
-            if (!c0 || !c2 || !c3) {
-              erros.push(`Linha ${idx + 1}: faltam campos ou data inválida.`);
-              return;
-            }
-            if (c1.length !== 11 || c1[2] !== '9') {
-              erros.push(`Linha ${idx + 1}: contato inválido (exige 11 dígitos com 9).`);
-              return;
-            }
-            validos.push({ lead_nome: c0, contato: c1, consultor: c2, data_registro: c3 });
-          });
-
-          if (erros.length > 0) {
-            alertBox.textContent = `ATENÇÃO NA PLANILHA: ${erros.join(' | ')}`;
-            alertBox.style.display = 'block';
-            return;
-          }
-
-          if (validos.length === 0) {
-            alertBox.textContent = 'ATENÇÃO: Nenhum registro válido encontrado na planilha.';
-            alertBox.style.display = 'block';
-            return;
-          }
-
-          alertBox.style.display = 'none';
-          abrirPreviaLote(validos);
-        } catch (err) {
-          alertBox.textContent = 'Erro ao ler a planilha selecionada.';
-          alertBox.style.display = 'block';
-        } finally {
-          event.target.value = '';
-        }
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
-    function abrirPreviaLote(lista) {
-      lotePendente = lista;
-      document.getElementById('loteAlert').style.display = 'none';
-      document.getElementById('loteResumoTexto').textContent =
-        `Total de registros prontos para armazenar: ${lista.length}`;
-
-      const tbody = document.getElementById('lotePreviewCorpo');
-      tbody.innerHTML = lista.map(item => `
-        <tr>
-          <td><strong>${item.lead_nome}</strong></td>
-          <td>${formatarTelefone(item.contato)}</td>
-          <td>${item.consultor}</td>
-          <td>${item.data_registro.split('-').reverse().join('/')}</td>
-        </tr>
-      `).join('');
-
-      document.getElementById('loteOverlay').style.display = 'flex';
-    }
-
-    function fecharLoteModal() {
-      document.getElementById('loteOverlay').style.display = 'none';
-      lotePendente = [];
-    }
-
-    async function confirmarArmazenarLote() {
-      if (role !== 'admin' || lotePendente.length === 0) return;
-
-      const btn = document.getElementById('btnSalvarLote');
-      const alertBox = document.getElementById('loteAlert');
-      btn.disabled = true;
-      btn.textContent = 'ARMAZENANDO...';
-
-      const horaExata = obterHoraAtual();
-
-      try {
-        for (const item of lotePendente) {
-          const res = await fetch('/api/leads', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-admin-auth': 'BCMS95:771033'
-            },
-            body: JSON.stringify({
-              lead_nome: item.lead_nome,
-              consultor: `${item.consultor} [${horaExata}]`,
-              contato: item.contato,
-              data_registro: item.data_registro
-            })
-          });
-
-          if (!res.ok) {
-            const err = await res.json();
-            throw new Error(err.error || 'Falha ao salvar lote.');
-          }
-        }
-
-        const qtdSalva = lotePendente.length;
-        document.getElementById('textoLote').value = '';
-        fecharLoteModal();
-        alert(`${qtdSalva} registro(s) armazenado(s) com sucesso às ${horaExata}!`);
-        await carregarDados();
-      } catch (e) {
-        alertBox.textContent = e.message;
-        alertBox.style.display = 'block';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'ARMAZENAR TODOS';
-      }
-    }
-
-    /* ================= DADOS, CONSULTA E FILTROS ================= */
-    async function carregarDados() {
-      try {
-        const res = await fetch('/api/leads');
-        registrosCache = await res.json();
-        popularSelectConsultores();
-        renderizarTabela();
-        if (!document.getElementById('abaDashboard').classList.contains('hidden')) {
-          atualizarDashboard();
-        }
-      } catch (e) {
-        console.error('Erro ao carregar dados:', e);
-      }
-    }
-
-    function popularSelectConsultores() {
-      const nomesSet = new Set();
-      registrosCache.forEach(item => {
-        const { consultorLimpo } = extrairNomeEHora(item.consultor);
-        if (consultorLimpo) nomesSet.add(consultorLimpo);
-      });
-
-      const ordenados = Array.from(nomesSet).sort((a, b) => a.localeCompare(b, 'pt-BR'));
-      const sel = document.getElementById('histConsultor');
-      if (!sel) return;
-      const atual = sel.value;
-      sel.innerHTML = '<option value="">Todos</option>';
-      ordenados.forEach(nome => {
-        const opt = document.createElement('option');
-        opt.value = nome;
-        opt.textContent = nome;
-        sel.appendChild(opt);
-      });
-      if (ordenados.includes(atual)) sel.value = atual;
-    }
-
-    function sincronizarPeriodoConsulta() {
-      const periodo = document.getElementById('filtroPeriodoConsulta').value;
-      const selDoc = document.getElementById('periodoExportConsulta');
-      if (selDoc) selDoc.value = periodo;
-      renderizarTabela();
-    }
-
-    function obterRegistrosFiltrados() {
-      const termo = document.getElementById('filtroTexto').value.toLowerCase();
-      const dataIni = document.getElementById('filtroDataInicio').value;
-      const dataFim = document.getElementById('filtroDataFim').value;
-      const periodo = document.getElementById('filtroPeriodoConsulta')?.value || 'TODOS';
-
-      const basePeriodo = filtrarPorPeriodo(registrosCache, periodo);
-
-      return basePeriodo.filter(item => {
-        const { consultorLimpo } = extrairNomeEHora(item.consultor);
-        const bateTexto =
-          item.lead_nome.toLowerCase().includes(termo) ||
-          consultorLimpo.toLowerCase().includes(termo) ||
-          item.contato.includes(termo);
-        const bateInicio = !dataIni || (item.data_registro && item.data_registro >= dataIni);
-        const bateFim = !dataFim || (item.data_registro && item.data_registro <= dataFim);
-        return bateTexto && bateInicio && bateFim;
+    const dadosConsultores = [
+      { nome: "Camila Fernandes", valor: 9, tier: "gold" },
+      { nome: "Rodrigo Almeida", valor: 7, tier: "silver" },
+      { nome: "Juliana Martins", valor: 6, tier: "bronze" },
+      { nome: "Felipe Carvalho", valor: 5, tier: "cyan" },
+      { nome: "Beatriz Oliveira", valor: 4, tier: "cyan" },
+      { nome: "André Monteiro", valor: 3, tier: "cyan" },
+      { nome: "Larissa Costa", valor: 2, tier: "cyan" },
+      { nome: "Gabriel Ribeiro", valor: 2, tier: "cyan" },
+      { nome: "Thiago Nascimento", valor: 1, tier: "cyan" },
+      { nome: "Mariana Souza", valor: 1, tier: "cyan" },
+      { nome: "MAYRA IZEL", valor: 1, tier: "cyan" }
+    ];
+
+    const chartArea = document.getElementById("chartArea");
+    const xLabels = document.getElementById("xLabels");
+    const ordenacao = document.getElementById("ordenacao");
+    const btnLimpar = document.getElementById("btnLimpar");
+    const dataInicial = document.getElementById("dataInicial");
+    const dataFinal = document.getElementById("dataFinal");
+
+    function renderChart(lista) {
+      const maxVal = Math.max(...lista.map(d => d.valor), 1);
+      chartArea.innerHTML = "";
+      xLabels.innerHTML = "";
+
+      lista.forEach(item => {
+        const pct = (item.valor / maxVal) * 85;
+
+        const col = document.createElement("div");
+        col.className = "bar-col";
+
+        const val = document.createElement("span");
+        val.className = "bar-val";
+        val.textContent = item.valor;
+
+        const bar = document.createElement("div");
+        bar.className = `bar ${item.tier}`;
+        bar.style.height = `${pct}%`;
+
+        col.appendChild(val);
+        col.appendChild(bar);
+        chartArea.appendChild(col);
+
+        const lbl = document.createElement("div");
+        lbl.className = "x-label";
+        lbl.textContent = item.nome;
+        xLabels.appendChild(lbl);
       });
     }
 
-    function renderizarTabela() {
-      const tbody = document.getElementById('tabelaCorpo');
-      const contador = document.getElementById('contadorRegistros');
-      tbody.innerHTML = '';
-
-      const filtrados = obterRegistrosFiltrados();
-      contador.textContent = `Registros exibidos: ${filtrados.length} de ${registrosCache.length}`;
-
-      if (filtrados.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; font-weight:bold; padding: 20px;">Nenhum registro encontrado.</td></tr>`;
-        return;
-      }
-
-      filtrados.forEach(item => {
-        const tr = document.createElement('tr');
-        const { consultorLimpo, hora } = extrairNomeEHora(item.consultor);
-        const dataBr = item.data_registro ? item.data_registro.split('-').reverse().join('/') : '';
-        const horaExibicao = hora ? ` às ${hora}` : '';
-
-        const acaoHtml = role === 'admin'
-          ? `<td>
-              <div class="actions-cell">
-                <button class="btn-row-edit" onclick="abrirEdicao(${item.id})">Editar</button>
-                <button class="btn-del" onclick="excluirRegistro(${item.id})">Excluir</button>
-              </div>
-             </td>`
-          : '';
-
-        tr.innerHTML = `
-          <td><strong>${item.lead_nome}</strong></td>
-          <td>${formatarTelefone(item.contato)}</td>
-          <td>${consultorLimpo}</td>
-          <td>${dataBr}${horaExibicao}</td>
-          ${acaoHtml}
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    /* ================= PERÍODO, RANKING OURO/PRATA/BRONZE & QUALIDADE ================= */
-    function filtrarPorPeriodo(lista, periodo) {
-      if (!periodo || periodo === 'TODOS') return lista;
-
-      const agora = new Date();
-      const anoAtual = String(agora.getFullYear());
-      const mesAtual = `${anoAtual}-${String(agora.getMonth() + 1).padStart(2, '0')}`;
-
-      const inicioSemana = new Date(agora);
-      inicioSemana.setDate(agora.getDate() - 7);
-      const inicioSemanaIso = normalizarDataIso(inicioSemana);
-      const hojeIso = obterDataHojeIso();
-
-      return lista.filter(item => {
-        if (!item.data_registro) return false;
-        if (periodo === 'ANO') return item.data_registro.startsWith(anoAtual);
-        if (periodo === 'MES') return item.data_registro.startsWith(mesAtual);
-        if (periodo === 'SEMANA') return item.data_registro >= inicioSemanaIso && item.data_registro <= hojeIso;
-        return true;
-      });
-    }
-
-    function sincronizarPeriodoDashboard() {
-      const periodoGlobal = document.getElementById('dashPeriodoGlobal').value;
-      const selDocDash = document.getElementById('periodoExportDash');
-      const selDocCon = document.getElementById('periodoExportConsulta');
-      if (selDocDash) selDocDash.value = periodoGlobal;
-      if (selDocCon) selDocCon.value = periodoGlobal;
-      atualizarDashboard();
-    }
-
-    function setModoDestaque(novoModo) {
-      modoDestaque = novoModo;
-      document.getElementById('btnModoHoje').classList.toggle('active', novoModo === 'HOJE');
-      document.getElementById('btnModoData').classList.toggle('active', novoModo === 'DATA');
-      document.getElementById('btnModoTotal').classList.toggle('active', novoModo === 'TOTAL');
-
-      const inputData = document.getElementById('dashDataSelecionada');
-      if (novoModo === 'DATA') {
-        inputData.classList.remove('hidden');
-        if (!inputData.value) inputData.value = obterDataHojeIso();
-      } else {
-        inputData.classList.add('hidden');
-      }
-
-      atualizarDashboard();
-    }
-
-    function filtrarIntervalo(lista, inicio, fim, consultor = '') {
-      return lista.filter(item => {
-        const { consultorLimpo } = extrairNomeEHora(item.consultor);
-        const okC = !consultor || consultorLimpo === consultor;
-        const okI = !inicio || (item.data_registro && item.data_registro >= inicio);
-        const okF = !fim || (item.data_registro && item.data_registro <= fim);
-        return okC && okI && okF;
-      });
-    }
-
-    function resetarRanking() {
-      document.getElementById('rankInicio').value = '';
-      document.getElementById('rankFim').value = '';
-      document.getElementById('rankOrdem').value = 'desc';
-      atualizarDashboard();
-    }
-
-    function resetarHistograma() {
-      document.getElementById('histAgrupamento').value = 'DIA';
-      document.getElementById('histConsultor').value = '';
-      atualizarDashboard();
-    }
-
-    function atualizarDashboard() {
-      const periodoGlobal = document.getElementById('dashPeriodoGlobal').value || 'TODOS';
-      const basePeriodo = filtrarPorPeriodo(registrosCache, periodoGlobal);
-
-      const rotulos = {
-        TODOS: 'Todos os períodos',
-        SEMANA: 'Últimos 7 dias (Semana)',
-        MES: 'Mês atual',
-        ANO: 'Ano atual'
-      };
-      document.getElementById('dashPeriodoResumo').textContent =
-        `${rotulos[periodoGlobal]} • ${basePeriodo.length} lead(s)`;
-
-      // 1. DESTAQUE
-      const hojeIso = obterDataHojeIso();
-      let qtdDestaque = basePeriodo.length;
-      let descDestaque = `Período: ${rotulos[periodoGlobal]} (${basePeriodo.length} registros)`;
-
-      if (modoDestaque === 'HOJE') {
-        qtdDestaque = basePeriodo.filter(r => r.data_registro === hojeIso).length;
-        descDestaque = `Referente a HOJE (${hojeIso.split('-').reverse().join('/')})`;
-      } else if (modoDestaque === 'DATA') {
-        const dataSel = document.getElementById('dashDataSelecionada').value || hojeIso;
-        qtdDestaque = basePeriodo.filter(r => r.data_registro === dataSel).length;
-        descDestaque = `Data selecionada: ${dataSel.split('-').reverse().join('/')}`;
-      }
-
-      document.getElementById('dashDestaqueNumero').textContent = qtdDestaque;
-      document.getElementById('dashDestaqueDescricao').textContent = descDestaque;
-
-      // 2. RANKING POR CONSULTOR + PODIO OURO / PRATA / BRONZE
-      const rIni = document.getElementById('rankInicio').value;
-      const rFim = document.getElementById('rankFim').value;
-      const rOrd = document.getElementById('rankOrdem').value;
-      const dadosRank = filtrarIntervalo(basePeriodo, rIni, rFim);
-
-      const mapaConsultores = {};
-      dadosRank.forEach(item => {
-        const nome = extrairNomeEHora(item.consultor).consultorLimpo || 'Sem Consultor';
-        mapaConsultores[nome] = (mapaConsultores[nome] || 0) + 1;
-      });
-
-      const ordenadoPorVolume = Object.entries(mapaConsultores)
-        .map(([nome, qtd]) => ({ nome, qtd }))
-        .sort((a, b) => b.qtd - a.qtd);
-
-      document.getElementById('podOuroNome').textContent = ordenadoPorVolume[0]?.nome || '-';
-      document.getElementById('podOuroQtd').textContent = ordenadoPorVolume[0]?.qtd ?? 0;
-      document.getElementById('podPrataNome').textContent = ordenadoPorVolume[1]?.nome || '-';
-      document.getElementById('podPrataQtd').textContent = ordenadoPorVolume[1]?.qtd ?? 0;
-      document.getElementById('podBronzeNome').textContent = ordenadoPorVolume[2]?.nome || '-';
-      document.getElementById('podBronzeQtd').textContent = ordenadoPorVolume[2]?.qtd ?? 0;
-
-      const medalMap = {};
-      ordenadoPorVolume.forEach((item, idx) => {
-        medalMap[item.nome] = idx === 0 ? 'OURO' : idx === 1 ? 'PRATA' : idx === 2 ? 'BRONZE' : 'PADRAO';
-      });
-
-      const arrRank = [...ordenadoPorVolume];
-      if (rOrd === 'asc') arrRank.sort((a, b) => a.qtd - b.qtd);
-      else if (rOrd === 'alpha') arrRank.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-
-      renderizarGraficoRankingVertical(arrRank, medalMap);
-
-      // 3. HISTOGRAMA DE DISTRIBUIÇÃO & PICOS (DIAS / SEMANAS / MESES)
-      const histAgrup = document.getElementById('histAgrupamento').value;
-      const histCons = document.getElementById('histConsultor').value;
-      const dadosHist = histCons
-        ? basePeriodo.filter(r => extrairNomeEHora(r.consultor).consultorLimpo === histCons)
-        : basePeriodo;
-
-      const gruposHist = new Map();
-      dadosHist.forEach(item => {
-        if (!item.data_registro) return;
-        let chave = item.data_registro;
-        let rotulo = item.data_registro.split('-').reverse().join('/');
-
-        if (histAgrup === 'MES') {
-          chave = item.data_registro.slice(0, 7);
-          const [anoM, mesM] = chave.split('-');
-          rotulo = `${mesM}/${anoM}`;
-        } else if (histAgrup === 'SEMANA') {
-          const semObj = obterChaveSemana(item.data_registro);
-          chave = semObj.chave;
-          rotulo = semObj.rotulo;
-        }
-
-        const atual = gruposHist.get(chave) || { chave, rotulo, qtd: 0 };
-        atual.qtd += 1;
-        gruposHist.set(chave, atual);
-      });
-
-      const arrHist = Array.from(gruposHist.values()).sort((a, b) => a.chave.localeCompare(b.chave));
-      renderizarGraficoHistograma(arrHist);
-
-      // 4. DIAGRAMA DE PARETO (80/20)
-      renderizarGraficoPareto(ordenadoPorVolume);
-
-      // 5. GRÁFICO DE CONTROLE ESTATÍSTICO DE PROCESSO (CEP DIÁRIO) & INDICADORES
-      const mapaDias = {};
-      basePeriodo.forEach(item => {
-        if (!item.data_registro) return;
-        mapaDias[item.data_registro] = (mapaDias[item.data_registro] || 0) + 1;
-      });
-      const datasOrd = Object.keys(mapaDias).sort((a, b) => a.localeCompare(b));
-      const valoresDias = datasOrd.map(d => mapaDias[d]);
-      const labelsDias = datasOrd.map(d => d.split('-').reverse().join('/'));
-
-      atualizarMetricasQualidade(valoresDias);
-      renderizarGraficoControleCep(labelsDias, valoresDias);
-    }
-
-    function atualizarMetricasQualidade(valores) {
-      if (!valores.length) {
-        document.getElementById('cepMedia').textContent = '0.0';
-        document.getElementById('cepDesvio').textContent = '0.0';
-        document.getElementById('cepLsc').textContent = '0.0';
-        document.getElementById('cepLic').textContent = '0.0';
-        document.getElementById('cepPico').textContent = '0';
-        return;
-      }
-
-      const n = valores.length;
-      const soma = valores.reduce((acc, v) => acc + v, 0);
-      const media = soma / n;
-      const variancia = valores.reduce((acc, v) => acc + Math.pow(v - media, 2), 0) / n;
-      const desvio = Math.sqrt(variancia);
-      const lsc = media + 3 * desvio;
-      const lic = Math.max(0, media - 3 * desvio);
-      const pico = Math.max(...valores);
-
-      document.getElementById('cepMedia').textContent = media.toFixed(1);
-      document.getElementById('cepDesvio').textContent = desvio.toFixed(1);
-      document.getElementById('cepLsc').textContent = lsc.toFixed(1);
-      document.getElementById('cepLic').textContent = lic.toFixed(1);
-      document.getElementById('cepPico').textContent = String(pico);
-    }
-
-    function renderizarGraficoRankingVertical(arrRank, medalMap) {
-      const ctx = document.getElementById('graficoRankingVertical').getContext('2d');
-      if (chartRankingVertical) chartRankingVertical.destroy();
-
-      const cores = arrRank.map(r => {
-        const tier = medalMap[r.nome];
-        if (tier === 'OURO') return '#FFD700';
-        if (tier === 'PRATA') return '#CBD5E1';
-        if (tier === 'BRONZE') return '#FF7A2F';
-        return '#00F0FF';
-      });
-
-      chartRankingVertical = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: arrRank.map(r => r.nome),
-          datasets: [{
-            label: 'Leads (Ouro / Prata / Bronze)',
-            data: arrRank.map(r => r.qtd),
-            backgroundColor: cores,
-            borderRadius: 4,
-            maxBarThickness: 46
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          layout: { padding: { top: 20 } },
-          plugins: {
-            legend: {
-              labels: { color: '#F1F5F9', font: { family: 'Arial', weight: 'bold' } }
-            }
-          },
-          scales: {
-            x: {
-              ticks: { color: '#F1F5F9', font: { family: 'Arial', weight: 'bold' } },
-              grid: { display: false }
-            },
-            y: {
-              beginAtZero: true,
-              ticks: { precision: 0, color: '#94A3B8', font: { family: 'Arial', weight: 'bold' } },
-              grid: { color: 'rgba(148, 163, 184, 0.14)' }
-            }
-          }
-        }
-      });
-    }
-
-    function renderizarGraficoHistograma(arrHist) {
-      const ctx = document.getElementById('graficoHistograma').getContext('2d');
-      if (chartHistograma) chartHistograma.destroy();
-
-      const maxVal = arrHist.reduce((m, item) => Math.max(m, item.qtd), 0);
-      const cores = arrHist.map(item =>
-        item.qtd === maxVal && maxVal > 0 ? '#00FF94' : '#00F0FF'
+    function atualizar() {
+      const ordenada = [...dadosConsultores].sort((a, b) =>
+        ordenacao.value === "asc" ? a.valor - b.valor : b.valor - a.valor
       );
-
-      chartHistograma = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: arrHist.map(h => h.rotulo),
-          datasets: [{
-            label: 'Frequência / Picos de Leads',
-            data: arrHist.map(h => h.qtd),
-            backgroundColor: cores,
-            borderRadius: 3,
-            barPercentage: 0.92,
-            categoryPercentage: 0.94
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          layout: { padding: { top: 20 } },
-          plugins: {
-            legend: {
-              labels: { color: '#F1F5F9', font: { family: 'Arial', weight: 'bold' } }
-            }
-          },
-          scales: {
-            x: {
-              ticks: { color: '#F1F5F9', font: { family: 'Arial', weight: 'bold' } },
-              grid: { display: false }
-            },
-            y: {
-              beginAtZero: true,
-              ticks: { precision: 0, color: '#94A3B8', font: { family: 'Arial', weight: 'bold' } },
-              grid: { color: 'rgba(148, 163, 184, 0.14)' }
-            }
-          }
-        }
-      });
+      renderChart(ordenada);
     }
 
-    function renderizarGraficoPareto(ordenadoPorVolume) {
-      const ctx = document.getElementById('graficoPareto').getContext('2d');
-      if (chartPareto) chartPareto.destroy();
+    ordenacao.addEventListener("change", atualizar);
+    btnLimpar.addEventListener("click", () => {
+      dataInicial.value = "";
+      dataFinal.value = "";
+      ordenacao.value = "desc";
+      atualizar();
+    });
 
-      const total = ordenadoPorVolume.reduce((acc, item) => acc + item.qtd, 0) || 1;
-      let acumulado = 0;
-      const percentuais = ordenadoPorVolume.map(item => {
-        acumulado += item.qtd;
-        return Number(((acumulado / total) * 100).toFixed(1));
-      });
-
-      chartPareto = new Chart(ctx, {
-        data: {
-          labels: ordenadoPorVolume.map(i => i.nome),
-          datasets: [
-            {
-              type: 'bar',
-              label: 'Leads (Pareto)',
-              data: ordenadoPorVolume.map(i => i.qtd),
-              backgroundColor: 'rgba(0, 240, 255, 0.78)',
-              borderRadius: 3,
-              yAxisID: 'y'
-            },
-            {
-              type: 'line',
-              label: '% Acumulado',
-              data: percentuais,
-              borderColor: '#FF2A85',
-              backgroundColor: '#FF2A85',
-              borderWidth: 2.5,
-              tension: 0.2,
-              pointRadius: 3,
-              yAxisID: 'y1'
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          layout: { padding: { top: 20 } },
-          plugins: {
-            legend: {
-              labels: { color: '#F1F5F9', font: { family: 'Arial', weight: 'bold' } }
-            }
-          },
-          scales: {
-            x: {
-              ticks: { color: '#F1F5F9', font: { family: 'Arial', weight: 'bold' } },
-              grid: { display: false }
-            },
-            y: {
-              beginAtZero: true,
-              position: 'left',
-              ticks: { precision: 0, color: '#94A3B8', font: { family: 'Arial', weight: 'bold' } },
-              grid: { color: 'rgba(148, 163, 184, 0.14)' }
-            },
-            y1: {
-              beginAtZero: true,
-              max: 100,
-              position: 'right',
-              ticks: {
-                color: '#FF2A85',
-                font: { family: 'Arial', weight: 'bold' },
-                callback: v => `${v}%`
-              },
-              grid: { drawOnChartArea: false }
-            }
-          }
-        }
-      });
-    }
-
-    function renderizarGraficoControleCep(labels, valores) {
-      const ctx = document.getElementById('graficoControleCep').getContext('2d');
-      if (chartControleCep) chartControleCep.destroy();
-
-      const n = valores.length || 1;
-      const media = valores.reduce((a, b) => a + b, 0) / n;
-      const desvio = Math.sqrt(valores.reduce((a, b) => a + Math.pow(b - media, 2), 0) / n);
-      const lsc = Number((media + 3 * desvio).toFixed(1));
-      const lic = Number(Math.max(0, media - 3 * desvio).toFixed(1));
-      const linhaMedia = labels.map(() => Number(media.toFixed(1)));
-      const linhaLsc = labels.map(() => lsc);
-      const linhaLic = labels.map(() => lic);
-
-      chartControleCep = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [
-            {
-              label: 'Leads no Dia',
-              data: valores,
-              borderColor: '#00F0FF',
-              backgroundColor: 'rgba(0, 240, 255, 0.14)',
-              borderWidth: 2.5,
-              tension: 0.2,
-              pointRadius: 4,
-              pointBackgroundColor: '#00FF94',
-              showValue: false
-            },
-            {
-              label: 'LSC (+3σ)',
-              data: linhaLsc,
-              borderColor: '#FF2A85',
-              borderDash: [6, 5],
-              borderWidth: 1.8,
-              pointRadius: 0,
-              showValue: false
-            },
-            {
-              label: 'Média (X̄)',
-              data: linhaMedia,
-              borderColor: '#FFD700',
-              borderWidth: 1.8,
-              pointRadius: 0,
-              showValue: false
-            },
-            {
-              label: 'LIC (-3σ)',
-              data: linhaLic,
-              borderColor: '#00FF94',
-              borderDash: [4, 4],
-              borderWidth: 1.6,
-              pointRadius: 0,
-              showValue: false
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: {
-              labels: { color: '#F1F5F9', font: { family: 'Arial', weight: 'bold' } }
-            }
-          },
-          scales: {
-            x: {
-              ticks: { color: '#F1F5F9', font: { family: 'Arial', weight: 'bold' } },
-              grid: { display: false }
-            },
-            y: {
-              beginAtZero: true,
-              ticks: { color: '#94A3B8', font: { family: 'Arial', weight: 'bold' } },
-              grid: { color: 'rgba(148, 163, 184, 0.14)' }
-            }
-          }
-        }
-      });
-    }
-
-    /* ================= EDIÇÃO / EXCLUSÃO / EXCEL POR PERÍODO ================= */
-    function abrirEdicao(id) {
-      if (role !== 'admin') return;
-      const item = registrosCache.find(r => r.id === id);
-      if (!item) return;
-
-      const { consultorLimpo } = extrairNomeEHora(item.consultor);
-      document.getElementById('editId').value = item.id;
-      document.getElementById('editLeads').value = item.lead_nome;
-      document.getElementById('editContato').value = item.contato;
-      document.getElementById('editConsultor').value = consultorLimpo;
-      document.getElementById('editData').value = item.data_registro;
-      document.getElementById('editAlert').style.display = 'none';
-      document.getElementById('editOverlay').style.display = 'flex';
-    }
-
-    function fecharEdicao() {
-      document.getElementById('editOverlay').style.display = 'none';
-    }
-
-    async function salvarEdicao() {
-      if (role !== 'admin') return;
-
-      const id = Number(document.getElementById('editId').value);
-      const itemOriginal = registrosCache.find(r => r.id === id);
-      const { hora } = itemOriginal ? extrairNomeEHora(itemOriginal.consultor) : { hora: obterHoraAtual() };
-
-      const lead_nome = document.getElementById('editLeads').value.trim();
-      const contato = document.getElementById('editContato').value.trim();
-      const consultorLimpo = document.getElementById('editConsultor').value.trim();
-      const data_registro = document.getElementById('editData').value;
-      const alertBox = document.getElementById('editAlert');
-
-      if (!validarCampos(lead_nome, consultorLimpo, contato, data_registro, alertBox)) return;
-
-      const btn = document.getElementById('btnSalvarEdicao');
-      btn.disabled = true;
-      btn.textContent = 'SALVANDO...';
-      const horaFinal = hora || obterHoraAtual();
-
-      try {
-        const resPost = await fetch('/api/leads', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-admin-auth': 'BCMS95:771033'
-          },
-          body: JSON.stringify({
-            lead_nome,
-            consultor: `${consultorLimpo} [${horaFinal}]`,
-            contato,
-            data_registro
-          })
-        });
-
-        if (!resPost.ok) {
-          const err = await resPost.json();
-          throw new Error(err.error || 'Erro ao atualizar registro.');
-        }
-
-        await fetch(`/api/leads?id=${id}`, {
-          method: 'DELETE',
-          headers: { 'x-admin-auth': 'BCMS95:771033' }
-        });
-
-        fecharEdicao();
-        await carregarDados();
-      } catch (e) {
-        alertBox.textContent = e.message;
-        alertBox.style.display = 'block';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'SALVAR ALTERAÇÕES';
-      }
-    }
-
-    async function excluirRegistro(id) {
-      if (role !== 'admin') return;
-      if (!confirm('Deseja realmente excluir este registro permanentemente?')) return;
-
-      try {
-        const res = await fetch(`/api/leads?id=${id}`, {
-          method: 'DELETE',
-          headers: { 'x-admin-auth': 'BCMS95:771033' }
-        });
-        if (res.ok) await carregarDados();
-      } catch (e) {
-        alert('Erro ao excluir registro.');
-      }
-    }
-
-    function limparFiltros() {
-      document.getElementById('filtroTexto').value = '';
-      document.getElementById('filtroDataInicio').value = '';
-      document.getElementById('filtroDataFim').value = '';
-      const selPeriodo = document.getElementById('filtroPeriodoConsulta');
-      if (selPeriodo) selPeriodo.value = 'TODOS';
-      const selDoc = document.getElementById('periodoExportConsulta');
-      if (selDoc) selDoc.value = 'TODOS';
-      renderizarTabela();
-    }
-
-    function formatarTelefone(num) {
-      if (!num || num.length !== 11) return num;
-      return `(${num.slice(0, 2)}) ${num.slice(2, 7)}-${num.slice(7)}`;
-    }
-
-    function exportarExcel(selectId) {
-      const periodo = document.getElementById(selectId)?.value || 'TODOS';
-      const baseFiltrada = obterRegistrosFiltrados();
-      const dadosParaExportar = filtrarPorPeriodo(baseFiltrada, periodo);
-
-      if (dadosParaExportar.length === 0) {
-        alert('Não há registros para exportar no período selecionado.');
-        return;
-      }
-
-      const rotuloPeriodo = {
-        TODOS: 'TODOS OS PERÍODOS',
-        SEMANA: 'ÚLTIMOS 7 DIAS (SEMANA)',
-        MES: 'MÊS ATUAL',
-        ANO: 'ANO ATUAL'
-      }[periodo] || 'TODOS OS PERÍODOS';
-
-      const tituloAutomatico = `RELATÓRIO DE LEADS (${rotuloPeriodo}) — m-izel | Baixado em: ${obterDataHoraDownload()}`;
-
-      const linhas = [
-        [tituloAutomatico],
-        [],
-        ['LEADS', 'CONTATO', 'CONSULTOR', 'DATA']
-      ];
-
-      dadosParaExportar.forEach(item => {
-        const { consultorLimpo, hora } = extrairNomeEHora(item.consultor);
-        const dataBr = item.data_registro ? item.data_registro.split('-').reverse().join('/') : '';
-        const horaStr = hora ? ` ${hora}` : '';
-        linhas.push([
-          item.lead_nome,
-          formatarTelefone(item.contato),
-          consultorLimpo,
-          `${dataBr}${horaStr}`
-        ]);
-      });
-
-      const ws = XLSX.utils.aoa_to_sheet(linhas);
-      ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }];
-      ws['!cols'] = [
-        { wch: 34 },
-        { wch: 20 },
-        { wch: 28 },
-        { wch: 22 }
-      ];
-
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'LEADS');
-      XLSX.writeFile(wb, 'LEADS.xlsx');
-    }
+    atualizar();
   </script>
 </body>
 </html>
+```[cite: 6, 7]
+
+Se este layout corresponder ao teu `index.html`, basta substituíres o ficheiro ou colares aqui a tua versão atual caso tenhas lógica de base de dados/API ligada a ele.
