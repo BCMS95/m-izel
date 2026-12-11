@@ -6,25 +6,30 @@
   <title>m-izel | Gestão Corporativa de Leads</title>
   <!-- Biblioteca para exportação real em Excel (.xlsx) -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- Biblioteca para gráficos interativos e modernos -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      /* Identidade Visual Corporativa inspirada no ERP Sankhya */
-      --sk-green: #009B4D;          /* Verde Esmeralda Principal */
-      --sk-green-dark: #007A3D;     /* Hover / Estado Ativo */
-      --sk-green-light: #E6F5ED;    /* Destaque Suave / Seleção */
-      --sk-dark: #1B242C;           /* Barra Superior Grafite Escuro */
-      --sk-dark-sec: #26323D;       /* Sub-elementos Escuros */
-      --sk-bg: #EAEEF2;             /* Fundo Neutro de Alto Contraste */
-      --sk-surface: #FFFFFF;        /* Cartões e Painéis */
-      --sk-border: #C4CDD5;         /* Bordas Técnicas Nítidas */
+      /* Identidade Visual Corporativa inspirada no ERP Sankhya + Clean Moderno */
+      --sk-green: #009B4D;
+      --sk-green-dark: #007A3D;
+      --sk-green-light: #E6F5ED;
+      --sk-blue: #0284C7;
+      --sk-blue-light: #E0F2FE;
+      --sk-dark: #1B242C;
+      --sk-dark-sec: #26323D;
+      --sk-bg: #EAEEF2;
+      --sk-surface: #FFFFFF;
+      --sk-border: #C4CDD5;
+      --sk-border-soft: #E2E8F0;
       --sk-border-focus: #009B4D;
-      --sk-text: #111827;           /* Texto Principal Preto Grafite */
-      --sk-text-muted: #4B5563;     /* Rótulos Secundários */
-      --sk-amber: #D97706;          /* Edição / Alerta Moderado */
-      --sk-red: #C81E1E;            /* Exclusão / Erro Crítico */
+      --sk-text: #111827;
+      --sk-text-muted: #4B5563;
+      --sk-amber: #D97706;
+      --sk-red: #C81E1E;
       --sk-red-bg: #FDF2F2;
-      --radius: 4px;                /* Cantos técnicos padrão ERP */
-      --shadow-card: 0 2px 6px rgba(17, 24, 39, 0.08);
+      --radius: 4px;
+      --shadow-card: 0 2px 6px rgba(17, 24, 39, 0.07);
       --shadow-modal: 0 12px 32px rgba(17, 24, 39, 0.35);
     }
 
@@ -109,17 +114,17 @@
     label {
       display: block;
       font-weight: bold;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       letter-spacing: 0.4px;
       margin-bottom: 6px;
       color: var(--sk-dark);
       text-transform: uppercase;
     }
 
-    input {
+    input, select {
       width: 100%;
-      padding: 12px 14px;
-      font-size: 1rem;
+      padding: 11px 13px;
+      font-size: 0.96rem;
       font-weight: bold;
       color: var(--sk-text);
       background: #FFFFFF;
@@ -129,7 +134,7 @@
       transition: border-color 0.15s, box-shadow 0.15s;
     }
 
-    input:focus {
+    input:focus, select:focus {
       border-color: var(--sk-border-focus);
       box-shadow: 0 0 0 3px rgba(0, 155, 77, 0.18);
     }
@@ -137,7 +142,7 @@
     .btn {
       width: 100%;
       padding: 13px 16px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: bold;
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -247,6 +252,7 @@
       display: flex;
       padding: 0 24px;
       gap: 4px;
+      overflow-x: auto;
       box-shadow: 0 1px 2px rgba(0,0,0,0.04);
     }
 
@@ -261,6 +267,7 @@
       border-bottom: 3px solid transparent;
       color: var(--sk-text-muted);
       cursor: pointer;
+      white-space: nowrap;
       transition: color 0.15s, background 0.15s;
     }
 
@@ -277,7 +284,7 @@
 
     /* ÁREA DE TRABALHO */
     .container {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 20px auto;
       padding: 0 16px;
     }
@@ -559,6 +566,228 @@
       background: #9B1C1C;
     }
 
+    /* ================= ESTILOS DO DASHBOARD (ABA 3) ================= */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .dash-top-row {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 960px) {
+      .dash-top-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dash-card {
+      background: #FFFFFF;
+      border: 1px solid var(--sk-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .dash-card-head {
+      background: #F8FAFC;
+      border-bottom: 1px solid var(--sk-border-soft);
+      padding: 13px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dash-card-title {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--sk-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dash-pill {
+      font-size: 0.72rem;
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: var(--sk-green-light);
+      color: var(--sk-green-dark);
+      text-transform: uppercase;
+    }
+
+    .dash-pill-blue {
+      background: var(--sk-blue-light);
+      color: #0369A1;
+    }
+
+    .dash-card-body {
+      padding: 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dash-filter-box {
+      background: #F8FAFC;
+      border: 1px solid var(--sk-border-soft);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .btn-reset-mini {
+      background: #FFFFFF;
+      color: var(--sk-text-muted);
+      border: 1px solid var(--sk-border);
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      font-size: 0.76rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+      height: 40px;
+    }
+    .btn-reset-mini:hover {
+      background: #F1F5F9;
+      color: var(--sk-dark);
+    }
+
+    .kpi-main-box {
+      background: linear-gradient(135deg, #F0FDF4 0%, #FFFFFF 100%);
+      border: 1px solid #BBF7D0;
+      border-left: 5px solid var(--sk-green);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: var(--sk-text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    .kpi-number {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: var(--sk-dark);
+      line-height: 1.1;
+      margin: 6px 0;
+    }
+
+    .kpi-sub {
+      font-size: 0.82rem;
+      font-weight: bold;
+      color: var(--sk-green-dark);
+    }
+
+    .kpi-mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .kpi-mini-card {
+      background: #F8FAFC;
+      border: 1px solid var(--sk-border-soft);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .kpi-mini-card span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: bold;
+      color: var(--sk-text-muted);
+      text-transform: uppercase;
+    }
+
+    .kpi-mini-card strong {
+      display: block;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--sk-dark);
+      margin-top: 4px;
+    }
+
+    .chart-container-box {
+      position: relative;
+      height: 265px;
+      width: 100%;
+    }
+
+    .chart-container-tall {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+
+    .ranking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .ranking-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: #F8FAFC;
+      border: 1px solid var(--sk-border-soft);
+      border-radius: var(--radius);
+      font-size: 0.86rem;
+    }
+
+    .ranking-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: bold;
+      color: var(--sk-dark);
+    }
+
+    .rank-pos {
+      width: 22px;
+      height: 22px;
+      border-radius: 3px;
+      background: var(--sk-dark);
+      color: #FFFFFF;
+      font-size: 0.74rem;
+      font-weight: bold;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rank-pos.top-1 {
+      background: var(--sk-green);
+    }
+
+    .rank-metric {
+      font-weight: bold;
+      color: var(--sk-green-dark);
+    }
+
     .hidden {
       display: none !important;
     }
@@ -619,6 +848,9 @@
       </button>
       <button id="tabBtnConsulta" class="tab-btn" onclick="mudarAba('consulta')">
         CONSULTA E FILTROS
+      </button>
+      <button id="tabBtnDashboard" class="tab-btn" onclick="mudarAba('dashboard')">
+        DASHBOARD
       </button>
     </nav>
 
@@ -691,7 +923,7 @@
               <input type="date" id="filtroData" onchange="renderizarTabela()" />
             </div>
             <div>
-              <button class="btn btn-visitor" style="margin:0; padding: 12px 16px;" onclick="limparFiltros()">Limpar Filtros</button>
+              <button class="btn btn-visitor" style="margin:0; padding: 11px 16px;" onclick="limparFiltros()">Limpar Filtros</button>
             </div>
           </div>
 
@@ -710,6 +942,147 @@
               </thead>
               <tbody id="tabelaCorpo"></tbody>
             </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA 3: DASHBOARD -->
+      <div id="abaDashboard" class="panel hidden">
+        <div class="panel-header-row">
+          <div class="panel-title-group">
+            <span class="panel-accent-bar"></span>
+            <h2 class="panel-title">DASHBOARD ANALÍTICO DE LEADS</h2>
+          </div>
+          <button class="btn-excel" onclick="exportarExcel()">Exportar Excel (LEADS.xlsx)</button>
+        </div>
+
+        <div class="panel-body">
+          <div class="dash-grid">
+            <div class="dash-top-row">
+              <!-- BLOCO 1: TOTAL DE LEADS -->
+              <div class="dash-card">
+                <div class="dash-card-head">
+                  <h3 class="dash-card-title">1. Total de Leads</h3>
+                  <span class="dash-pill">KPI Geral</span>
+                </div>
+                <div class="dash-card-body">
+                  <div class="dash-filter-box">
+                    <div>
+                      <label for="kpiConsultor">Consultor</label>
+                      <select id="kpiConsultor" onchange="atualizarDashboard()">
+                        <option value="">Todos os consultores</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="kpiDataInicio">De</label>
+                      <input type="date" id="kpiDataInicio" onchange="atualizarDashboard()" />
+                    </div>
+                    <div>
+                      <label for="kpiDataFim">Até</label>
+                      <input type="date" id="kpiDataFim" onchange="atualizarDashboard()" />
+                    </div>
+                    <div>
+                      <button class="btn-reset-mini" onclick="resetarFiltrosKpi()">Limpar</button>
+                    </div>
+                  </div>
+
+                  <div class="kpi-main-box">
+                    <div class="kpi-label">Total de Leads no Recorte</div>
+                    <div id="kpiTotalValor" class="kpi-number">0</div>
+                    <div id="kpiParticipacaoTexto" class="kpi-sub">100% da base geral</div>
+                  </div>
+
+                  <div class="kpi-mini-grid">
+                    <div class="kpi-mini-card">
+                      <span>Média por Dia</span>
+                      <strong id="kpiMediaDia">0.0</strong>
+                    </div>
+                    <div class="kpi-mini-card">
+                      <span>Consultores Ativos</span>
+                      <strong id="kpiConsultoresAtivos">0</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BLOCO 2: RANKING POR CONSULTOR -->
+              <div class="dash-card">
+                <div class="dash-card-head">
+                  <h3 class="dash-card-title">2. Ranking por Consultor</h3>
+                  <span class="dash-pill dash-pill-blue">Desempenho</span>
+                </div>
+                <div class="dash-card-body">
+                  <div class="dash-filter-box">
+                    <div>
+                      <label for="rankDataInicio">Data Inicial</label>
+                      <input type="date" id="rankDataInicio" onchange="atualizarDashboard()" />
+                    </div>
+                    <div>
+                      <label for="rankDataFim">Data Final</label>
+                      <input type="date" id="rankDataFim" onchange="atualizarDashboard()" />
+                    </div>
+                    <div>
+                      <label for="rankOrdenacao">Exibição / Ordem</label>
+                      <select id="rankOrdenacao" onchange="atualizarDashboard()">
+                        <option value="desc">Maior volume (Top 10)</option>
+                        <option value="top5">Top 5 consultores</option>
+                        <option value="asc">Menor volume</option>
+                        <option value="alpha">Ordem alfabética (A-Z)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <button class="btn-reset-mini" onclick="resetarFiltrosRanking()">Limpar</button>
+                    </div>
+                  </div>
+
+                  <div class="chart-container-box">
+                    <canvas id="graficoRanking"></canvas>
+                  </div>
+
+                  <div id="listaRankingResumo" class="ranking-list"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- BLOCO 3: LEVANTAMENTO DOS DIAS -->
+            <div class="dash-card">
+              <div class="dash-card-head">
+                <h3 class="dash-card-title">3. Levantamento dos Dias</h3>
+                <span class="dash-pill">Série Diária</span>
+              </div>
+              <div class="dash-card-body">
+                <div class="dash-filter-box">
+                  <div>
+                    <label for="diasConsultor">Filtrar Consultor</label>
+                    <select id="diasConsultor" onchange="atualizarDashboard()">
+                      <option value="">Todos os consultores</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="diasInicio">Data Inicial</label>
+                    <input type="date" id="diasInicio" onchange="atualizarDashboard()" />
+                  </div>
+                  <div>
+                    <label for="diasFim">Data Final</label>
+                    <input type="date" id="diasFim" onchange="atualizarDashboard()" />
+                  </div>
+                  <div>
+                    <label for="diasTipoGrafico">Tipo de Gráfico</label>
+                    <select id="diasTipoGrafico" onchange="atualizarDashboard()">
+                      <option value="line">Linha com Área (Evolução)</option>
+                      <option value="bar">Colunas Diárias</option>
+                    </select>
+                  </div>
+                  <div>
+                    <button class="btn-reset-mini" onclick="resetarFiltrosDias()">Limpar</button>
+                  </div>
+                </div>
+
+                <div class="chart-container-tall">
+                  <canvas id="graficoDias"></canvas>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -795,6 +1168,8 @@
   <script>
     let role = null;
     let registrosCache = [];
+    let chartRankingInstance = null;
+    let chartDiasInstance = null;
 
     function obterHoraAtual() {
       return new Date().toLocaleTimeString('pt-BR', { hour12: false });
@@ -806,11 +1181,11 @@
     }
 
     function extrairNomeEHora(consultorBruto) {
-      const match = consultorBruto.match(/^(.*?)\s*\[(\d{2}:\d{2}:\d{2})\]$/);
+      const match = (consultorBruto || '').match(/^(.*?)\s*\[(\d{2}:\d{2}:\d{2})\]$/);
       if (match) {
         return { consultorLimpo: match[1].trim(), hora: match[2] };
       }
-      return { consultorLimpo: consultorBruto, hora: '' };
+      return { consultorLimpo: (consultorBruto || '').trim(), hora: '' };
     }
 
     function fazerLogin() {
@@ -869,18 +1244,29 @@
     function mudarAba(aba) {
       const btnIns = document.getElementById('tabBtnInsercao');
       const btnCon = document.getElementById('tabBtnConsulta');
+      const btnDash = document.getElementById('tabBtnDashboard');
+
       const paneIns = document.getElementById('abaInsercao');
       const paneCon = document.getElementById('abaConsulta');
+      const paneDash = document.getElementById('abaDashboard');
+
+      btnIns.classList.remove('active');
+      btnCon.classList.remove('active');
+      btnDash.classList.remove('active');
+
+      paneIns.classList.add('hidden');
+      paneCon.classList.add('hidden');
+      paneDash.classList.add('hidden');
 
       if (aba === 'insercao' && role === 'admin') {
         btnIns.classList.add('active');
-        btnCon.classList.remove('active');
         paneIns.classList.remove('hidden');
-        paneCon.classList.add('hidden');
+      } else if (aba === 'dashboard') {
+        btnDash.classList.add('active');
+        paneDash.classList.remove('hidden');
+        carregarDados().then(() => atualizarDashboard());
       } else {
-        btnIns.classList.remove('active');
         btnCon.classList.add('active');
-        paneIns.classList.add('hidden');
         paneCon.classList.remove('hidden');
         carregarDados();
       }
@@ -967,7 +1353,7 @@
         document.getElementById('confirmOverlay').style.display = 'none';
 
         alert(`Registro armazenado com sucesso às ${horaExata}!`);
-        carregarDados();
+        await carregarDados();
       } catch (e) {
         alert(e.message);
       } finally {
@@ -980,10 +1366,40 @@
       try {
         const res = await fetch('/api/leads');
         registrosCache = await res.json();
+        popularSelectConsultores();
         renderizarTabela();
+        if (!document.getElementById('abaDashboard').classList.contains('hidden')) {
+          atualizarDashboard();
+        }
       } catch (e) {
         console.error('Erro ao carregar dados:', e);
       }
+    }
+
+    function popularSelectConsultores() {
+      const nomesSet = new Set();
+      registrosCache.forEach(item => {
+        const { consultorLimpo } = extrairNomeEHora(item.consultor);
+        if (consultorLimpo) nomesSet.add(consultorLimpo);
+      });
+
+      const nomesOrdenados = Array.from(nomesSet).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+      ['kpiConsultor', 'diasConsultor'].forEach(selectId => {
+        const select = document.getElementById(selectId);
+        if (!select) return;
+        const valorAtual = select.value;
+        select.innerHTML = '<option value="">Todos os consultores</option>';
+        nomesOrdenados.forEach(nome => {
+          const opt = document.createElement('option');
+          opt.value = nome;
+          opt.textContent = nome;
+          select.appendChild(opt);
+        });
+        if (nomesOrdenados.includes(valorAtual)) {
+          select.value = valorAtual;
+        }
+      });
     }
 
     function obterRegistrosFiltrados() {
@@ -1040,6 +1456,242 @@
       });
     }
 
+    /* ================= FUNÇÕES DO DASHBOARD ================= */
+    function filtrarPorIntervalo(registros, consultorFiltro, inicioFiltro, fimFiltro) {
+      return registros.filter(item => {
+        const { consultorLimpo } = extrairNomeEHora(item.consultor);
+        const okConsultor = !consultorFiltro || consultorLimpo === consultorFiltro;
+        const okInicio = !inicioFiltro || (item.data_registro && item.data_registro >= inicioFiltro);
+        const okFim = !fimFiltro || (item.data_registro && item.data_registro <= fimFiltro);
+        return okConsultor && okInicio && okFim;
+      });
+    }
+
+    function resetarFiltrosKpi() {
+      document.getElementById('kpiConsultor').value = '';
+      document.getElementById('kpiDataInicio').value = '';
+      document.getElementById('kpiDataFim').value = '';
+      atualizarDashboard();
+    }
+
+    function resetarFiltrosRanking() {
+      document.getElementById('rankDataInicio').value = '';
+      document.getElementById('rankDataFim').value = '';
+      document.getElementById('rankOrdenacao').value = 'desc';
+      atualizarDashboard();
+    }
+
+    function resetarFiltrosDias() {
+      document.getElementById('diasConsultor').value = '';
+      document.getElementById('diasInicio').value = '';
+      document.getElementById('diasFim').value = '';
+      document.getElementById('diasTipoGrafico').value = 'line';
+      atualizarDashboard();
+    }
+
+    function atualizarDashboard() {
+      const totalGeralBase = registrosCache.length;
+
+      // 1. TOTAL DE LEADS (KPI)
+      const kpiConsultor = document.getElementById('kpiConsultor').value;
+      const kpiInicio = document.getElementById('kpiDataInicio').value;
+      const kpiFim = document.getElementById('kpiDataFim').value;
+      const dadosKpi = filtrarPorIntervalo(registrosCache, kpiConsultor, kpiInicio, kpiFim);
+
+      const totalRecorte = dadosKpi.length;
+      const percBase = totalGeralBase > 0 ? ((totalRecorte / totalGeralBase) * 100).toFixed(1) : '0.0';
+      const diasUnicosKpi = new Set(dadosKpi.map(d => d.data_registro).filter(Boolean)).size;
+      const mediaDia = diasUnicosKpi > 0 ? (totalRecorte / diasUnicosKpi).toFixed(1) : '0.0';
+      const consultoresUnicosKpi = new Set(
+        dadosKpi.map(d => extrairNomeEHora(d.consultor).consultorLimpo).filter(Boolean)
+      ).size;
+
+      document.getElementById('kpiTotalValor').textContent = totalRecorte;
+      document.getElementById('kpiParticipacaoTexto').textContent =
+        totalGeralBase > 0 ? `${percBase}% do total geral (${totalGeralBase} leads)` : 'Nenhum lead cadastrado';
+      document.getElementById('kpiMediaDia').textContent = mediaDia;
+      document.getElementById('kpiConsultoresAtivos').textContent = consultoresUnicosKpi;
+
+      // 2. RANKING POR CONSULTOR
+      const rankInicio = document.getElementById('rankDataInicio').value;
+      const rankFim = document.getElementById('rankDataFim').value;
+      const rankOrdem = document.getElementById('rankOrdenacao').value;
+      const dadosRank = filtrarPorIntervalo(registrosCache, '', rankInicio, rankFim);
+
+      const mapaConsultores = {};
+      dadosRank.forEach(item => {
+        const { consultorLimpo } = extrairNomeEHora(item.consultor);
+        const chave = consultorLimpo || 'Sem Consultor';
+        mapaConsultores[chave] = (mapaConsultores[chave] || 0) + 1;
+      });
+
+      let rankingArray = Object.entries(mapaConsultores).map(([nome, qtd]) => ({ nome, qtd }));
+
+      if (rankOrdem === 'asc') {
+        rankingArray.sort((a, b) => a.qtd - b.qtd);
+      } else if (rankOrdem === 'alpha') {
+        rankingArray.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+      } else {
+        rankingArray.sort((a, b) => b.qtd - a.qtd);
+      }
+
+      if (rankOrdem === 'top5') {
+        rankingArray = rankingArray.slice(0, 5);
+      } else if (rankOrdem === 'desc') {
+        rankingArray = rankingArray.slice(0, 10);
+      }
+
+      renderizarGraficoRanking(rankingArray, dadosRank.length);
+
+      // 3. LEVANTAMENTO DOS DIAS
+      const diasConsultor = document.getElementById('diasConsultor').value;
+      const diasInicio = document.getElementById('diasInicio').value;
+      const diasFim = document.getElementById('diasFim').value;
+      const diasTipo = document.getElementById('diasTipoGrafico').value;
+      const dadosDias = filtrarPorIntervalo(registrosCache, diasConsultor, diasInicio, diasFim);
+
+      const mapaDias = {};
+      dadosDias.forEach(item => {
+        if (!item.data_registro) return;
+        mapaDias[item.data_registro] = (mapaDias[item.data_registro] || 0) + 1;
+      });
+
+      const datasOrdenadas = Object.keys(mapaDias).sort((a, b) => a.localeCompare(b));
+      const labelsDias = datasOrdenadas.map(d => d.split('-').reverse().join('/'));
+      const valoresDias = datasOrdenadas.map(d => mapaDias[d]);
+
+      renderizarGraficoDias(labelsDias, valoresDias, diasTipo);
+    }
+
+    function renderizarGraficoRanking(rankingArray, totalPeriodo) {
+      const ctx = document.getElementById('graficoRanking').getContext('2d');
+      const listaEl = document.getElementById('listaRankingResumo');
+
+      if (chartRankingInstance) {
+        chartRankingInstance.destroy();
+      }
+
+      const labels = rankingArray.map(r => r.nome);
+      const values = rankingArray.map(r => r.qtd);
+      const colors = rankingArray.map((_, idx) =>
+        idx === 0 ? '#009B4D' : idx === 1 ? '#0284C7' : '#64748B'
+      );
+
+      chartRankingInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Leads Captados',
+            data: values,
+            backgroundColor: colors,
+            borderRadius: 4,
+            maxBarThickness: 32
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (context) => {
+                  const v = context.raw || 0;
+                  const pct = totalPeriodo > 0 ? ((v / totalPeriodo) * 100).toFixed(1) : '0.0';
+                  return ` ${v} leads (${pct}%)`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: { precision: 0, font: { family: 'Arial', weight: 'bold' } },
+              grid: { color: '#E2E8F0' }
+            },
+            y: {
+              ticks: { font: { family: 'Arial', weight: 'bold' }, color: '#111827' },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+
+      if (rankingArray.length === 0) {
+        listaEl.innerHTML = '<div style="font-size:0.84rem; color:#4B5563; font-weight:bold;">Sem dados para o filtro selecionado.</div>';
+        return;
+      }
+
+      listaEl.innerHTML = rankingArray.slice(0, 4).map((r, i) => {
+        const pct = totalPeriodo > 0 ? ((r.qtd / totalPeriodo) * 100).toFixed(1) : '0.0';
+        return `
+          <div class="ranking-item">
+            <div class="ranking-left">
+              <span class="rank-pos ${i === 0 ? 'top-1' : ''}">${i + 1}º</span>
+              <span>${r.nome}</span>
+            </div>
+            <span class="rank-metric">${r.qtd} leads (${pct}%)</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderizarGraficoDias(labels, valores, tipo) {
+      const ctx = document.getElementById('graficoDias').getContext('2d');
+
+      if (chartDiasInstance) {
+        chartDiasInstance.destroy();
+      }
+
+      const isLine = tipo === 'line';
+
+      chartDiasInstance = new Chart(ctx, {
+        type: isLine ? 'line' : 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Leads por Dia',
+            data: valores,
+            borderColor: '#009B4D',
+            backgroundColor: isLine ? 'rgba(0, 155, 77, 0.14)' : '#009B4D',
+            borderWidth: 2.5,
+            fill: isLine,
+            tension: 0.25,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            pointBackgroundColor: '#1B242C',
+            borderRadius: isLine ? 0 : 4,
+            maxBarThickness: 42
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top',
+              labels: { font: { family: 'Arial', weight: 'bold' }, color: '#111827' }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { font: { family: 'Arial', weight: 'bold' }, color: '#111827' },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { precision: 0, font: { family: 'Arial', weight: 'bold' }, color: '#111827' },
+              grid: { color: '#E2E8F0' }
+            }
+          }
+        }
+      });
+    }
+
+    /* ================= EDIÇÃO / EXCLUSÃO / EXCEL ================= */
     function abrirEdicao(id) {
       if (role !== 'admin') return;
       const item = registrosCache.find(r => r.id === id);
@@ -1108,7 +1760,7 @@
         });
 
         fecharEdicao();
-        carregarDados();
+        await carregarDados();
       } catch (e) {
         alertBox.textContent = e.message;
         alertBox.style.display = 'block';
@@ -1127,7 +1779,7 @@
           method: 'DELETE',
           headers: { 'x-admin-auth': 'BCMS95:771033' }
         });
-        if (res.ok) carregarDados();
+        if (res.ok) await carregarDados();
       } catch (e) {
         alert('Erro ao excluir registro.');
       }
