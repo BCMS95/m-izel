@@ -1,0 +1,8 @@
+{
+  "name": "m-izel",
+  "version": "1.0.0",
+  "description": "Sistema de captação e gestão de leads m-izel",
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4"
+  }
+}
