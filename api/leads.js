@@ -1,27 +1,14 @@
 import { neon } from '@neondatabase/serverless';
-import { createHmac, timingSafeEqual } from 'node:crypto';
-
-function administradorAutenticado(req) {
-  const segredo = process.env.SESSION_SECRET;
-  if (!segredo) return false;
-  const cookie = String(req.headers.cookie || '').split(';').map(v => v.trim()).find(v => v.startsWith('m_izel_session='));
-  if (!cookie) return false;
-  const token = cookie.slice('m_izel_session='.length);
-  const [expiracao, assinatura] = token.split('.');
-  if (!expiracao || !assinatura || !/^\d+$/.test(expiracao) || Number(expiracao) < Date.now()) return false;
-  const esperada = createHmac('sha256', segredo).update(expiracao).digest('hex');
-  const a = Buffer.from(assinatura);
-  const b = Buffer.from(esperada);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
 
 export default async function handler(req, res) {
   const sql = neon(process.env.DATABASE_URL);
-  const isAdmin = administradorAutenticado(req);
+  // Mantém exatamente o mecanismo de autenticação usado pelo projeto original.
+  const adminToken = req.headers['x-admin-auth'];
+  const isAdmin = adminToken === 'BCMS95:771033';
 
   try {
-    // Migração compatível: adiciona a coluna sem apagar ou recriar registros existentes.
-    // Os registros antigos recebem automaticamente o status inicial "Pendente".
+    // Adiciona a coluna sem apagar nem recriar os registros existentes.
+    // Leads antigos e novos começam como Pendente.
     await sql`ALTER TABLE leads_mizel ADD COLUMN IF NOT EXISTS status_matricula TEXT NOT NULL DEFAULT 'Pendente'`;
 
     if (req.method === 'GET') {
@@ -36,7 +23,9 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
-      if (!isAdmin) return res.status(403).json({ error: 'Acesso negado. Somente o administrador pode inserir dados.' });
+      if (!isAdmin) {
+        return res.status(403).json({ error: 'Acesso negado. Modo visitante não pode inserir dados.' });
+      }
       const { lead_nome, consultor, contato, data_registro } = req.body || {};
       if (!lead_nome || !consultor || !contato || !data_registro) {
         return res.status(400).json({ error: 'Todos os campos são obrigatórios.' });
@@ -51,13 +40,17 @@ export default async function handler(req, res) {
       const result = await sql`
         INSERT INTO leads_mizel (lead_nome, consultor, contato, data_registro, status_matricula)
         VALUES (${lead_nome}, ${consultor}, ${contato}, ${data_registro}, ${status})
-        RETURNING id, lead_nome, consultor, contato, TO_CHAR(data_registro, 'YYYY-MM-DD') as data_registro, status_matricula
+        RETURNING id, lead_nome, consultor, contato,
+                  TO_CHAR(data_registro, 'YYYY-MM-DD') as data_registro,
+                  status_matricula
       `;
       return res.status(201).json(result[0]);
     }
 
     if (req.method === 'PUT') {
-      if (!isAdmin) return res.status(403).json({ error: 'Acesso negado. Somente o administrador pode alterar a matrícula.' });
+      if (!isAdmin) {
+        return res.status(403).json({ error: 'Acesso negado. Modo visitante não pode alterar dados.' });
+      }
       const { id, status_matricula } = req.body || {};
       if (!id || !['Pendente', 'Matrícula realizada'].includes(status_matricula)) {
         return res.status(400).json({ error: 'Informe um ID e um status de matrícula válido.' });
@@ -73,7 +66,9 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'DELETE') {
-      if (!isAdmin) return res.status(403).json({ error: 'Acesso negado. Modo visitante não pode excluir dados.' });
+      if (!isAdmin) {
+        return res.status(403).json({ error: 'Acesso negado. Modo visitante não pode excluir dados.' });
+      }
       const { id } = req.query;
       if (!id) return res.status(400).json({ error: 'ID não informado.' });
       await sql`DELETE FROM leads_mizel WHERE id = ${id}`;
