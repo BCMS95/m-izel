@@ -1851,29 +1851,17 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
       };
     }
 
-    async function fazerLogin() {
+    function fazerLogin() {
       const user = document.getElementById('loginUser').value.trim();
       const pass = document.getElementById('loginPass').value.trim();
       const errBox = document.getElementById('loginError');
-      const botao = document.querySelector('#loginScreen .btn-primary');
-      botao.disabled = true;
-      botao.textContent = 'VALIDANDO...';
-      try {
-        const resposta = await fetch('/api/auth', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ usuario: user, senha: pass })
-        });
-        const resultado = await resposta.json();
-        if (!resposta.ok) throw new Error(resultado.error || 'Não foi possível autenticar.');
+
+      if (user === 'BCMS95' && pass === '771033') {
         errBox.style.display = 'none';
         iniciarSessao('admin');
-      } catch (erro) {
-        errBox.textContent = erro.message;
+      } else {
+        errBox.textContent = 'Login ou senha incorretos. Verifique as credenciais.';
         errBox.style.display = 'block';
-      } finally {
-        botao.disabled = false;
-        botao.textContent = 'Acessar Sistema';
       }
     }
 
@@ -1908,10 +1896,7 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
       carregarDados();
     }
 
-    async function sair() {
-      if (role === 'admin') {
-        try { await fetch('/api/auth', { method: 'DELETE' }); } catch (e) { console.error('Falha ao encerrar sessão:', e); }
-      }
+    function sair() {
       role = null;
       document.getElementById('loginUser').value = '';
       document.getElementById('loginPass').value = '';
@@ -2019,7 +2004,8 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
         const res = await fetch('/api/leads', {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            'x-admin-auth': 'BCMS95:771033'
           },
           body: JSON.stringify(payload)
         });
@@ -2195,7 +2181,8 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
           const res = await fetch('/api/leads', {
             method: 'POST',
             headers: {
-              'Content-Type': 'application/json'
+              'Content-Type': 'application/json',
+              'x-admin-auth': 'BCMS95:771033'
             },
             body: JSON.stringify({
               lead_nome: item.lead_nome,
@@ -2344,7 +2331,7 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
       try {
         const resposta = await fetch('/api/leads', {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'x-admin-auth': 'BCMS95:771033' },
           body: JSON.stringify({ id, status_matricula: novoStatus })
         });
         const resultado = await resposta.json();
@@ -2928,7 +2915,8 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
         const resPost = await fetch('/api/leads', {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            'x-admin-auth': 'BCMS95:771033'
           },
           body: JSON.stringify({
             lead_nome,
@@ -2946,7 +2934,7 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
 
         await fetch(`/api/leads?id=${id}`, {
           method: 'DELETE',
-          headers: {}
+          headers: { 'x-admin-auth': 'BCMS95:771033' }
         });
 
         fecharEdicao();
@@ -2967,7 +2955,7 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
       try {
         const res = await fetch(`/api/leads?id=${id}`, {
           method: 'DELETE',
-          headers: {}
+          headers: { 'x-admin-auth': 'BCMS95:771033' }
         });
         if (res.ok) await carregarDados();
       } catch (e) {
