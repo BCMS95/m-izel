@@ -1059,12 +1059,82 @@
       width: 100%;
     }
 
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 20px;
+      padding: 6px 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      white-space: nowrap;
+      background: #FFF7E6;
+      color: #9A5B00;
+      border: 1px solid #F5D08A;
+    }
+    .status-pill.realizada {
+      background: #E6F5ED;
+      color: #007A3D;
+      border-color: #A8DEC0;
+    }
+    .btn-status {
+      background: #007A3D;
+      color: #fff;
+      border: 0;
+      border-radius: 4px;
+      padding: 7px 9px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-status:hover { background: #005F30; }
+    .btn-status.reverter { background: #64748B; }
+    .btn-status:disabled { opacity: .6; cursor: wait; }
+    .auth-wrapper {
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at 15% 15%, rgba(0,240,255,.16), transparent 32%),
+                  radial-gradient(circle at 85% 85%, rgba(0,255,148,.12), transparent 30%),
+                  linear-gradient(135deg, #070B14 0%, #101B2E 55%, #070B14 100%);
+    }
+    .auth-wrapper::before, .auth-wrapper::after {
+      content: ""; position: absolute; width: 340px; height: 340px; border: 1px solid rgba(0,240,255,.18);
+      border-radius: 50%; animation: authOrbit 18s linear infinite; pointer-events: none;
+    }
+    .auth-wrapper::after { width: 480px; height: 480px; animation-duration: 28s; border-color: rgba(0,255,148,.12); }
+    .auth-card {
+      position: relative; z-index: 1; max-width: 440px; border: 1px solid rgba(0,240,255,.32);
+      border-top: 4px solid #00F0FF; border-radius: 16px; background: rgba(13,20,36,.94);
+      box-shadow: 0 20px 65px rgba(0,0,0,.48), 0 0 30px rgba(0,240,255,.08); color: #F1F5F9;
+      animation: authEnter .75s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .auth-card .brand-title, .auth-card label { color: #F1F5F9; }
+    .auth-card .brand-subtitle { color: #94A3B8; border-bottom-color: #263A57; }
+    .auth-card .brand-mark { background: linear-gradient(135deg,#00F0FF,#00A978); color:#07111C; border-radius:10px; }
+    .auth-card input { background:#090F1D; color:#F1F5F9; border-color:#2A3F66; border-radius:8px; }
+    .auth-card input:focus { border-color:#00F0FF; box-shadow:0 0 0 3px rgba(0,240,255,.15); }
+    .auth-card .btn { border-radius:8px; }
+    .auth-card .btn-primary { background:linear-gradient(90deg,#00BFCB,#00A86B); color:#04131A; }
+    .auth-card .btn-visitor { background:#17243A; color:#DCE7F5; border-color:#304665; }
+    @keyframes authEnter { from { opacity:0; transform:translateY(22px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+    @keyframes authOrbit { to { transform:rotate(360deg); } }
+    .intro-splash {
+      position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:24px;
+      text-align:center; color:#EAFBFF; background:radial-gradient(circle at center, #142B40 0%, #070B14 68%);
+      animation:splashOut .7s ease 1.7s forwards; pointer-events:none;
+    }
+    .intro-splash div { font-size:clamp(1rem,3vw,1.45rem); font-weight:800; letter-spacing:.06em; animation:splashGlow 1.2s ease-in-out infinite alternate; }
+    @keyframes splashGlow { from { opacity:.65; text-shadow:0 0 8px rgba(0,240,255,.25); } to { opacity:1; text-shadow:0 0 22px rgba(0,240,255,.8); } }
+    @keyframes splashOut { to { opacity:0; visibility:hidden; } }
     .hidden {
       display: none !important;
     }
   </style>
 </head>
 <body>
+
+  <div class="intro-splash" aria-hidden="true"><div>Sistema Online de Monitoramento<br>desenvolvido para Mayra IZEL</div></div>
 
   <!-- TELA 1: LOGIN OU VISITANTE -->
   <section id="loginScreen" class="auth-wrapper">
@@ -1257,6 +1327,14 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
               </select>
             </div>
             <div>
+              <label for="filtroStatusMatricula">Status da matrícula</label>
+              <select id="filtroStatusMatricula" onchange="renderizarTabela()">
+                <option value="TODOS">Todos os status</option>
+                <option value="Pendente">Pendente</option>
+                <option value="Matrícula realizada">Matrícula realizada</option>
+              </select>
+            </div>
+            <div>
               <button class="btn btn-visitor" style="margin:0; padding: 11px 16px;" onclick="limparFiltros()">Limpar Filtros</button>
             </div>
           </div>
@@ -1272,6 +1350,7 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
                   <th>CONSULTOR</th>
                   <th>DATA / HORA</th>
                   <th>ORIGEM</th>
+                  <th>STATUS DA MATRÍCULA</th>
                   <th id="colAcoes">AÇÕES</th>
                 </tr>
               </thead>
@@ -1365,6 +1444,8 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
             <div class="quality-kpi"><small>PARTICIPAÇÃO DO CANAL LÍDER</small><strong id="dashCanalLiderPct">0%</strong><div class="insight-note" id="dashCanalLiderNome">Ainda sem dados.</div></div>
             <div class="quality-kpi"><small>CONSULTORES NO PERÍODO</small><strong id="dashQtdConsultores">0</strong><div class="insight-note">Consultores com pelo menos um lead.</div></div>
             <div class="quality-kpi"><small>MÉDIA DE LEADS POR CONSULTOR</small><strong id="dashMediaConsultor">0,0</strong><div class="insight-note">Volume médio no período selecionado.</div></div>
+            <div class="quality-kpi" style="border-top-color:var(--neon-green);"><small>MATRÍCULAS REALIZADAS</small><strong id="dashMatriculas" style="color:var(--neon-green);">0</strong><div class="insight-note" id="dashMatriculasPct">0% dos leads no período.</div></div>
+            <div class="quality-kpi" style="border-top-color:var(--neon-amber);"><small>MATRÍCULAS PENDENTES</small><strong id="dashPendentes" style="color:var(--neon-amber);">0</strong><div class="insight-note">Leads aguardando confirmação.</div></div>
           </div>
 
           <!-- LINHA 1: RANKING OURO/PRATA/BRONZE (BARRA VERTICAL) + HISTOGRAMA DE PICOS -->
@@ -1714,6 +1795,16 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
       return { consultorLimpo: bruto.trim(), hora };
     }
 
+    function obterStatusMatricula(item) {
+      return item?.status_matricula === 'Matrícula realizada' ? 'Matrícula realizada' : 'Pendente';
+    }
+
+    function escaparHtml(valor) {
+      return String(valor ?? '').replace(/[&<>"']/g, caractere => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[caractere]);
+    }
+
     function obterOrigemRegistro(item) {
       if (item && item.origem && ORIGENS_LEAD.includes(item.origem)) return item.origem;
       const match = String(item?.consultor || '').match(/\[ORIGEM=([^\]]+)\]/i);
@@ -1760,17 +1851,29 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
       };
     }
 
-    function fazerLogin() {
+    async function fazerLogin() {
       const user = document.getElementById('loginUser').value.trim();
       const pass = document.getElementById('loginPass').value.trim();
       const errBox = document.getElementById('loginError');
-
-      if (user === 'BCMS95' && pass === '771033') {
+      const botao = document.querySelector('#loginScreen .btn-primary');
+      botao.disabled = true;
+      botao.textContent = 'VALIDANDO...';
+      try {
+        const resposta = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ usuario: user, senha: pass })
+        });
+        const resultado = await resposta.json();
+        if (!resposta.ok) throw new Error(resultado.error || 'Não foi possível autenticar.');
         errBox.style.display = 'none';
         iniciarSessao('admin');
-      } else {
-        errBox.textContent = 'Login ou senha incorretos. Verifique as credenciais.';
+      } catch (erro) {
+        errBox.textContent = erro.message;
         errBox.style.display = 'block';
+      } finally {
+        botao.disabled = false;
+        botao.textContent = 'Acessar Sistema';
       }
     }
 
@@ -1805,7 +1908,10 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
       carregarDados();
     }
 
-    function sair() {
+    async function sair() {
+      if (role === 'admin') {
+        try { await fetch('/api/auth', { method: 'DELETE' }); } catch (e) { console.error('Falha ao encerrar sessão:', e); }
+      }
       role = null;
       document.getElementById('loginUser').value = '';
       document.getElementById('loginPass').value = '';
@@ -1913,8 +2019,7 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
         const res = await fetch('/api/leads', {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json',
-            'x-admin-auth': 'BCMS95:771033'
+            'Content-Type': 'application/json'
           },
           body: JSON.stringify(payload)
         });
@@ -2090,8 +2195,7 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
           const res = await fetch('/api/leads', {
             method: 'POST',
             headers: {
-              'Content-Type': 'application/json',
-              'x-admin-auth': 'BCMS95:771033'
+              'Content-Type': 'application/json'
             },
             body: JSON.stringify({
               lead_nome: item.lead_nome,
@@ -2176,6 +2280,7 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
       const dataIni = document.getElementById('filtroDataInicio').value;
       const dataFim = document.getElementById('filtroDataFim').value;
       const periodo = document.getElementById('filtroPeriodoConsulta')?.value || 'TODOS';
+      const statusFiltro = document.getElementById('filtroStatusMatricula')?.value || 'TODOS';
 
       const basePeriodo = filtrarPorPeriodo(registrosCache, periodo);
 
@@ -2187,7 +2292,8 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
           item.contato.includes(termo);
         const bateInicio = !dataIni || (item.data_registro && item.data_registro >= dataIni);
         const bateFim = !dataFim || (item.data_registro && item.data_registro <= dataFim);
-        return bateTexto && bateInicio && bateFim;
+        const bateStatus = statusFiltro === 'TODOS' || obterStatusMatricula(item) === statusFiltro;
+        return bateTexto && bateInicio && bateFim && bateStatus;
       });
     }
 
@@ -2195,12 +2301,11 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
       const tbody = document.getElementById('tabelaCorpo');
       const contador = document.getElementById('contadorRegistros');
       tbody.innerHTML = '';
-
       const filtrados = obterRegistrosFiltrados();
       contador.textContent = `Registros exibidos: ${filtrados.length} de ${registrosCache.length}`;
 
       if (filtrados.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; font-weight:bold; padding: 20px;">Nenhum registro encontrado.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${role === 'admin' ? 7 : 6}" style="text-align:center; font-weight:bold; padding:20px;">Nenhum registro encontrado.</td></tr>`;
         return;
       }
 
@@ -2209,26 +2314,48 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
         const { consultorLimpo, hora } = extrairNomeEHora(item.consultor);
         const dataBr = item.data_registro ? item.data_registro.split('-').reverse().join('/') : '';
         const horaExibicao = hora ? ` às ${hora}` : '';
-
+        const status = obterStatusMatricula(item);
+        const statusClass = status === 'Matrícula realizada' ? 'realizada' : '';
         const acaoHtml = role === 'admin'
-          ? `<td>
-              <div class="actions-cell">
-                <button class="btn-row-edit" onclick="abrirEdicao(${item.id})">Editar</button>
-                <button class="btn-del" onclick="excluirRegistro(${item.id})">Excluir</button>
-              </div>
-             </td>`
-          : '';
-
+          ? `<td><div class="actions-cell">
+              <button class="btn-status ${status === 'Matrícula realizada' ? 'reverter' : ''}" onclick="atualizarStatusMatricula(${Number(item.id)}, '${status === 'Matrícula realizada' ? 'Pendente' : 'Matrícula realizada'}')">${status === 'Matrícula realizada' ? 'Voltar para pendente' : 'Confirmar matrícula'}</button>
+              <button class="btn-row-edit" onclick="abrirEdicao(${Number(item.id)})">Editar</button>
+              <button class="btn-del" onclick="excluirRegistro(${Number(item.id)})">Excluir</button>
+            </div></td>` : '';
         tr.innerHTML = `
-          <td><strong>${item.lead_nome}</strong></td>
-          <td>${formatarTelefone(item.contato)}</td>
-          <td>${consultorLimpo}</td>
-          <td>${dataBr}${horaExibicao}</td>
-          <td>${obterOrigemRegistro(item)}</td>
+          <td><strong>${escaparHtml(item.lead_nome)}</strong></td>
+          <td>${escaparHtml(formatarTelefone(item.contato))}</td>
+          <td>${escaparHtml(consultorLimpo)}</td>
+          <td>${escaparHtml(dataBr + horaExibicao)}</td>
+          <td>${escaparHtml(obterOrigemRegistro(item))}</td>
+          <td><span class="status-pill ${statusClass}">${escaparHtml(status)}</span></td>
           ${acaoHtml}
         `;
         tbody.appendChild(tr);
       });
+    }
+
+    async function atualizarStatusMatricula(id, novoStatus) {
+      if (role !== 'admin') return;
+      const confirmado = novoStatus === 'Matrícula realizada'
+        ? confirm('Confirmar que este lead realizou a matrícula?')
+        : confirm('Retornar este lead para o status Pendente?');
+      if (!confirmado) return;
+      try {
+        const resposta = await fetch('/api/leads', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, status_matricula: novoStatus })
+        });
+        const resultado = await resposta.json();
+        if (!resposta.ok) throw new Error(resultado.error || 'Não foi possível atualizar a matrícula.');
+        const registro = registrosCache.find(item => Number(item.id) === Number(id));
+        if (registro) registro.status_matricula = resultado.status_matricula;
+        renderizarTabela();
+        atualizarDashboard();
+      } catch (erro) {
+        alert(erro.message || 'Erro ao atualizar o status da matrícula.');
+      }
     }
 
     /* ================= PERÍODO, RANKING OURO/PRATA/BRONZE & QUALIDADE ================= */
@@ -2314,6 +2441,12 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
       };
       document.getElementById('dashPeriodoResumo').textContent =
         `${rotulos[periodoGlobal]} • ${basePeriodo.length} lead(s)`;
+      const totalMatriculas = basePeriodo.filter(item => obterStatusMatricula(item) === 'Matrícula realizada').length;
+      const totalPendentes = basePeriodo.length - totalMatriculas;
+      const percentualMatriculas = basePeriodo.length ? (totalMatriculas / basePeriodo.length * 100) : 0;
+      document.getElementById('dashMatriculas').textContent = totalMatriculas;
+      document.getElementById('dashPendentes').textContent = totalPendentes;
+      document.getElementById('dashMatriculasPct').textContent = `${percentualMatriculas.toFixed(1).replace('.', ',')}% dos leads no período.`;
 
       // 1. DESTAQUE
       const hojeIso = obterDataHojeIso();
@@ -2795,14 +2928,14 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
         const resPost = await fetch('/api/leads', {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json',
-            'x-admin-auth': 'BCMS95:771033'
+            'Content-Type': 'application/json'
           },
           body: JSON.stringify({
             lead_nome,
             consultor: montarConsultorComMetadados(consultorLimpo, origem, horaFinal),
             contato,
-            data_registro
+            data_registro,
+            status_matricula: obterStatusMatricula(itemOriginal)
           })
         });
 
@@ -2813,7 +2946,7 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
 
         await fetch(`/api/leads?id=${id}`, {
           method: 'DELETE',
-          headers: { 'x-admin-auth': 'BCMS95:771033' }
+          headers: {}
         });
 
         fecharEdicao();
@@ -2834,7 +2967,7 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
       try {
         const res = await fetch(`/api/leads?id=${id}`, {
           method: 'DELETE',
-          headers: { 'x-admin-auth': 'BCMS95:771033' }
+          headers: {}
         });
         if (res.ok) await carregarDados();
       } catch (e) {
@@ -2850,6 +2983,8 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
       if (selPeriodo) selPeriodo.value = 'TODOS';
       const selDoc = document.getElementById('periodoExportConsulta');
       if (selDoc) selDoc.value = 'TODOS';
+      const statusFiltro = document.getElementById('filtroStatusMatricula');
+      if (statusFiltro) statusFiltro.value = 'TODOS';
       renderizarTabela();
     }
 
@@ -2880,7 +3015,7 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
       const linhas = [
         [tituloAutomatico],
         [],
-        ['LEADS', 'CONTATO', 'CONSULTOR', 'DATA', 'ORIGEM']
+        ['LEADS', 'CONTATO', 'CONSULTOR', 'DATA', 'ORIGEM', 'STATUS DA MATRÍCULA']
       ];
 
       dadosParaExportar.forEach(item => {
@@ -2892,18 +3027,20 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
           formatarTelefone(item.contato),
           consultorLimpo,
           `${dataBr}${horaStr}`,
-          obterOrigemRegistro(item)
+          obterOrigemRegistro(item),
+          obterStatusMatricula(item)
         ]);
       });
 
       const ws = XLSX.utils.aoa_to_sheet(linhas);
-      ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 4 } }];
+      ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 5 } }];
       ws['!cols'] = [
         { wch: 34 },
         { wch: 20 },
         { wch: 28 },
         { wch: 22 },
-        { wch: 24 }
+        { wch: 24 },
+        { wch: 25 }
       ];
 
       const wb = XLSX.utils.book_new();
