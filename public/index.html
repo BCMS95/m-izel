@@ -1278,6 +1278,43 @@
       border-radius:10px; color:#e9edf7; background:rgba(229,9,20,.09); font-size:12px; line-height:1.55; text-align:left; }
     .install-hint.show { display:block; }
 
+
+    /* SELEÇÃO DE COLUNAS PARA EXPORTAÇÃO EXCEL */
+    .excel-columns-overlay {
+      position:fixed; inset:0; z-index:10050; display:none; align-items:center; justify-content:center;
+      padding:18px; background:rgba(0,0,0,.78); backdrop-filter:blur(8px);
+    }
+    .excel-columns-overlay.show { display:flex; }
+    .excel-columns-dialog {
+      width:min(100%,520px); max-height:88vh; overflow:auto; padding:22px;
+      color:#f4f6fb; background:linear-gradient(145deg,#151d31,#080f20);
+      border:1px solid rgba(229,9,20,.55); border-radius:18px;
+      box-shadow:0 18px 70px rgba(0,0,0,.55),0 0 28px rgba(229,9,20,.16);
+    }
+    .excel-columns-dialog h3 { margin:0 0 7px; font-size:19px; }
+    .excel-columns-dialog p { margin:0 0 16px; color:#aebbd0; font-size:13px; line-height:1.5; }
+    .excel-columns-actions { display:flex; gap:9px; margin-bottom:14px; }
+    .excel-columns-actions button, .excel-columns-footer button {
+      border:1px solid rgba(255,255,255,.16); border-radius:9px; padding:10px 13px;
+      color:#fff; background:#202b43; font-weight:700; cursor:pointer;
+    }
+    .excel-columns-list { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .excel-column-option {
+      display:flex; align-items:center; gap:9px; padding:12px;
+      border:1px solid rgba(255,255,255,.12); border-radius:10px;
+      background:rgba(255,255,255,.035); font-size:14px; cursor:pointer;
+    }
+    .excel-column-option input { width:18px; height:18px; accent-color:#e50914; }
+    .excel-columns-footer { display:flex; gap:10px; justify-content:flex-end; margin-top:19px; }
+    .excel-columns-footer .excel-cancel { background:transparent; }
+    .excel-columns-footer .excel-confirm {
+      border-color:#e50914; background:linear-gradient(100deg,#ed101b,#b9000b);
+    }
+    @media(max-width:420px) {
+      .excel-columns-list { grid-template-columns:1fr; }
+      .excel-columns-dialog { padding:18px; }
+    }
+
   </style>
 <link rel="manifest" href="/manifest.webmanifest" />
   <meta name="theme-color" content="#c90012">
@@ -1455,7 +1492,7 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
               <option value="MES">Documento: Mês</option>
               <option value="ANO">Documento: Ano</option>
             </select>
-            <button class="btn-excel" onclick="exportarExcel('periodoExportConsulta')">Exportar Excel (LEADS.xlsx)</button>
+            <button class="btn-excel" onclick="abrirSelecaoColunasExcel('periodoExportConsulta')">Exportar Excel (LEADS.xlsx)</button>
           </div>
         </div>
 
@@ -1531,7 +1568,7 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
               <option value="MES">Documento: Mês</option>
               <option value="ANO">Documento: Ano</option>
             </select>
-            <button class="btn-excel" onclick="exportarExcel('periodoExportDash')">Exportar Excel (LEADS.xlsx)</button>
+            <button class="btn-excel" onclick="abrirSelecaoColunasExcel('periodoExportDash')">Exportar Excel (LEADS.xlsx)</button>
           </div>
         </div>
 
@@ -3171,8 +3208,36 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
       return `(${num.slice(0, 2)}) ${num.slice(2, 7)}-${num.slice(7)}`;
     }
 
-    function exportarExcel(selectId) {
-      const periodo = document.getElementById(selectId)?.value || 'TODOS';
+    let periodoSelecionadoExcel = 'TODOS';
+    let seletorPeriodoExcelAtivo = 'periodoExportConsulta';
+
+    function abrirSelecaoColunasExcel(selectId) {
+      seletorPeriodoExcelAtivo = selectId;
+      periodoSelecionadoExcel = document.getElementById(selectId)?.value || 'TODOS';
+      document.querySelectorAll('.excel-col-check').forEach(check => check.checked = true);
+      document.getElementById('excelColumnsModal')?.classList.add('show');
+    }
+
+    function fecharSelecaoColunasExcel() {
+      document.getElementById('excelColumnsModal')?.classList.remove('show');
+    }
+
+    function marcarColunasExcel(marcar) {
+      document.querySelectorAll('.excel-col-check').forEach(check => check.checked = marcar);
+    }
+
+    function confirmarExportacaoExcel() {
+      const colunasSelecionadas = Array.from(document.querySelectorAll('.excel-col-check:checked')).map(check => check.value);
+      if (colunasSelecionadas.length === 0) {
+        alert('Selecione pelo menos uma coluna para gerar o Excel.');
+        return;
+      }
+      fecharSelecaoColunasExcel();
+      exportarExcel(seletorPeriodoExcelAtivo, colunasSelecionadas);
+    }
+
+    function exportarExcel(selectId, colunasSelecionadas) {
+      const periodo = document.getElementById(selectId)?.value || periodoSelecionadoExcel || 'TODOS';
       const baseFiltrada = obterRegistrosFiltrados();
       const dadosParaExportar = filtrarPorPeriodo(baseFiltrada, periodo);
 
@@ -3181,45 +3246,40 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
         return;
       }
 
-      const rotuloPeriodo = {
-        TODOS: 'TODOS OS PERÍODOS',
-        SEMANA: 'ÚLTIMOS 7 DIAS (SEMANA)',
-        MES: 'MÊS ATUAL',
-        ANO: 'ANO ATUAL'
-      }[periodo] || 'TODOS OS PERÍODOS';
+      const definicoesColunas = {
+        lead_nome: { titulo: 'LEADS', largura: 34, valor: item => item.lead_nome || '' },
+        contato: { titulo: 'CONTATO', largura: 20, valor: item => formatarTelefone(item.contato || '') },
+        consultor: { titulo: 'CONSULTOR', largura: 28, valor: item => extrairNomeEHora(item.consultor).consultorLimpo || '' },
+        data: { titulo: 'DATA', largura: 16, valor: item => {
+          const dataBr = item.data_registro ? item.data_registro.split('-').reverse().join('/') : '';
+          const hora = extrairNomeEHora(item.consultor).hora;
+          return `${dataBr}${hora ? ' ' + hora : ''}`;
+        }},
+        origem: { titulo: 'ORIGEM', largura: 24, valor: item => obterOrigemRegistro(item) || '' },
+        status_matricula: { titulo: 'STATUS DA MATRÍCULA', largura: 25, valor: item => obterStatusMatricula(item) || '' }
+      };
 
-      const tituloAutomatico = `RELATÓRIO DE LEADS (${rotuloPeriodo}) — m-izel | Baixado em: ${obterDataHoraDownload()}`;
+      const colunas = colunasSelecionadas.filter(chave => definicoesColunas[chave]);
+      if (!colunas.length) {
+        alert('Selecione pelo menos uma coluna válida para gerar o Excel.');
+        return;
+      }
 
+      // A planilha começa diretamente pelos títulos das colunas, sem relatório,
+      // período, data/hora de download ou linhas vazias acima do cabeçalho.
       const linhas = [
-        [tituloAutomatico],
-        [],
-        ['LEADS', 'CONTATO', 'CONSULTOR', 'DATA', 'ORIGEM', 'STATUS DA MATRÍCULA']
+        colunas.map(chave => definicoesColunas[chave].titulo)
       ];
 
       dadosParaExportar.forEach(item => {
-        const { consultorLimpo, hora } = extrairNomeEHora(item.consultor);
-        const dataBr = item.data_registro ? item.data_registro.split('-').reverse().join('/') : '';
-        const horaStr = hora ? ` ${hora}` : '';
-        linhas.push([
-          item.lead_nome,
-          formatarTelefone(item.contato),
-          consultorLimpo,
-          `${dataBr}${horaStr}`,
-          obterOrigemRegistro(item),
-          obterStatusMatricula(item)
-        ]);
+        linhas.push(colunas.map(chave => definicoesColunas[chave].valor(item)));
       });
 
       const ws = XLSX.utils.aoa_to_sheet(linhas);
-      ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 5 } }];
-      ws['!cols'] = [
-        { wch: 34 },
-        { wch: 20 },
-        { wch: 28 },
-        { wch: 22 },
-        { wch: 24 },
-        { wch: 25 }
-      ];
+      ws['!cols'] = colunas.map(chave => ({ wch: definicoesColunas[chave].largura }));
+      if (linhas.length > 1) {
+        ws['!autofilter'] = { ref: XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:linhas.length-1,c:colunas.length-1}}) };
+      }
 
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'LEADS');
@@ -3272,6 +3332,31 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
       if (dica) { dica.textContent = texto; dica.classList.add('show'); }
     }
   </script>
+
+
+  <!-- MODAL: SELECIONAR COLUNAS DO EXCEL -->
+  <div id="excelColumnsModal" class="excel-columns-overlay" role="dialog" aria-modal="true" aria-labelledby="excelColumnsTitle" onclick="if(event.target===this)fecharSelecaoColunasExcel()">
+    <div class="excel-columns-dialog">
+      <h3 id="excelColumnsTitle">Personalizar Excel de Leads</h3>
+      <p>Selecione as colunas que deseja incluir no arquivo. Você pode exportar todas, nenhuma ou qualquer combinação.</p>
+      <div class="excel-columns-actions">
+        <button type="button" onclick="marcarColunasExcel(true)">Selecionar todos</button>
+        <button type="button" onclick="marcarColunasExcel(false)">Selecionar nenhum</button>
+      </div>
+      <div class="excel-columns-list">
+        <label class="excel-column-option"><input type="checkbox" class="excel-col-check" value="lead_nome" checked> LEADS</label>
+        <label class="excel-column-option"><input type="checkbox" class="excel-col-check" value="contato" checked> CONTATO</label>
+        <label class="excel-column-option"><input type="checkbox" class="excel-col-check" value="consultor" checked> CONSULTOR</label>
+        <label class="excel-column-option"><input type="checkbox" class="excel-col-check" value="data" checked> DATA</label>
+        <label class="excel-column-option"><input type="checkbox" class="excel-col-check" value="origem" checked> ORIGEM</label>
+        <label class="excel-column-option"><input type="checkbox" class="excel-col-check" value="status_matricula" checked> STATUS DA MATRÍCULA</label>
+      </div>
+      <div class="excel-columns-footer">
+        <button type="button" class="excel-cancel" onclick="fecharSelecaoColunasExcel()">Cancelar</button>
+        <button type="button" class="excel-confirm" onclick="confirmarExportacaoExcel()">Baixar Excel</button>
+      </div>
+    </div>
+  </div>
 
 </body>
 </html>
