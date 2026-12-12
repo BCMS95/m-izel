@@ -365,6 +365,18 @@
       }
     }
 
+    .origem-field { grid-column: 1 / -1; }
+    .origem-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 9px; }
+    .origem-option { position: relative; }
+    .origem-option input { position: absolute; opacity: 0; pointer-events: none; }
+    .origem-option span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px; border: 1.5px solid var(--sk-border); border-radius: 5px; background: #F8FAFC; color: var(--sk-dark); font-size: .82rem; font-weight: bold; text-align: center; cursor: pointer; transition: .15s; }
+    .origem-option input:checked + span { background: var(--sk-green-light); border-color: var(--sk-green); color: var(--sk-green-dark); box-shadow: 0 0 0 2px rgba(0,155,77,.12); }
+    .origem-option input:focus-visible + span { outline: 3px solid rgba(0,155,77,.25); }
+    .insight-summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; }
+    .insight-summary .quality-kpi { border-top-color:var(--neon-green); }
+    .insight-summary .quality-kpi strong { font-size:1.2rem; }
+    .insight-note { color:var(--neon-muted); font-size:.78rem; line-height:1.45; }
+
     /* BARRA DE EXPORTAÇÃO COM SELETOR DE PERÍODO */
     .export-controls {
       display: flex;
@@ -1153,6 +1165,18 @@
               <label for="campoData">DATA (Preenchimento Manual)</label>
               <input type="date" id="campoData" />
             </div>
+            <div class="form-group origem-field">
+              <label>ORIGEM DO LEAD — SELECIONE UMA OPÇÃO</label>
+              <div class="origem-options" id="origemOptions">
+                <label class="origem-option"><input type="radio" name="origemLead" value="Telemarketing"><span>Telemarketing</span></label>
+                <label class="origem-option"><input type="radio" name="origemLead" value="Street"><span>Street</span></label>
+                <label class="origem-option"><input type="radio" name="origemLead" value="Espontâneo"><span>Espontâneo</span></label>
+                <label class="origem-option"><input type="radio" name="origemLead" value="Ação escola"><span>Ação escola</span></label>
+                <label class="origem-option"><input type="radio" name="origemLead" value="Leads"><span>Leads</span></label>
+                <label class="origem-option"><input type="radio" name="origemLead" value="Fachada da escola"><span>Fachada da escola</span></label>
+                <label class="origem-option"><input type="radio" name="origemLead" value="Panfletagem"><span>Panfletagem</span></label>
+              </div>
+            </div>
           </div>
 
           <div style="margin-top: 8px;">
@@ -1165,15 +1189,15 @@
               <h3 class="bulk-title">Alimentação em Lote (Copiar e Colar ou Planilha Pronta)</h3>
             </div>
             <div class="bulk-hint">
-              Cole linhas no formato: <strong>LEADS | CONTATO (11 dígitos) | CONSULTOR | DATA (AAAA-MM-DD ou DD/MM/AAAA)</strong> (separadas por TAB, ; ou |) ou selecione uma planilha (.xlsx, .xls, .csv).
+              Cole linhas no formato: <strong>LEADS | CONTATO (11 dígitos) | CONSULTOR | DATA (AAAA-MM-DD ou DD/MM/AAAA) | ORIGEM</strong> (separadas por TAB, ; ou |) ou selecione uma planilha (.xlsx, .xls, .csv).
             </div>
 
             <div class="form-group" style="margin-bottom: 10px;">
               <textarea
                 id="textoLote"
                 placeholder="Ex:
-João Silva	92991234567	Carlos	2026-12-11
-Maria Souza	92998765432	Ana	11/12/2026"
+João Silva	92991234567	Carlos	2026-12-11	Telemarketing
+Maria Souza	92998765432	Ana	11/12/2026	Street"
               ></textarea>
             </div>
 
@@ -1247,6 +1271,7 @@ Maria Souza	92998765432	Ana	11/12/2026"
                   <th>CONTATO</th>
                   <th>CONSULTOR</th>
                   <th>DATA / HORA</th>
+                  <th>ORIGEM</th>
                   <th id="colAcoes">AÇÕES</th>
                 </tr>
               </thead>
@@ -1333,6 +1358,13 @@ Maria Souza	92998765432	Ana	11/12/2026"
               <small>PICO NO PERÍODO</small>
               <strong id="cepPico" style="color: var(--neon-green);">0</strong>
             </div>
+          </div>
+
+          <div class="insight-summary">
+            <div class="quality-kpi"><small>ORIGENS IDENTIFICADAS</small><strong id="dashOrigemCobertura">0%</strong><div class="insight-note">Percentual de registros com canal informado.</div></div>
+            <div class="quality-kpi"><small>PARTICIPAÇÃO DO CANAL LÍDER</small><strong id="dashCanalLiderPct">0%</strong><div class="insight-note" id="dashCanalLiderNome">Ainda sem dados.</div></div>
+            <div class="quality-kpi"><small>CONSULTORES NO PERÍODO</small><strong id="dashQtdConsultores">0</strong><div class="insight-note">Consultores com pelo menos um lead.</div></div>
+            <div class="quality-kpi"><small>MÉDIA DE LEADS POR CONSULTOR</small><strong id="dashMediaConsultor">0,0</strong><div class="insight-note">Volume médio no período selecionado.</div></div>
           </div>
 
           <!-- LINHA 1: RANKING OURO/PRATA/BRONZE (BARRA VERTICAL) + HISTOGRAMA DE PICOS -->
@@ -1458,6 +1490,30 @@ Maria Souza	92998765432	Ana	11/12/2026"
               </div>
             </div>
           </div>
+
+          <div class="neon-grid-2">
+            <div class="neon-card">
+              <div class="neon-card-head"><h3 class="neon-card-title">Desempenho por consultor e origem</h3><span class="neon-badge-cyan">Análise individual</span></div>
+              <div class="neon-card-body">
+                <div class="neon-filters">
+                  <div><label for="origemConsultorFiltro">Consultor</label><select id="origemConsultorFiltro" onchange="atualizarDashboard()"><option value="">Todos os consultores</option></select></div>
+                  <div><label for="origemDataInicio">Data inicial</label><input type="date" id="origemDataInicio" onchange="atualizarDashboard()" /></div>
+                  <div><label for="origemDataFim">Data final</label><input type="date" id="origemDataFim" onchange="atualizarDashboard()" /></div>
+                  <div><button class="btn-neon-reset" onclick="resetarAnaliseOrigem()">Limpar</button></div>
+                </div>
+                <div class="neon-chart-box"><canvas id="graficoConsultorOrigem"></canvas></div>
+                <div class="insight-note">Com “Todos os consultores”, compara o volume por canal. Ao selecionar um consultor, o gráfico mostra a distribuição dos leads dele entre as sete origens. Percentuais consideram apenas registros com origem identificada.</div>
+              </div>
+            </div>
+            <div class="neon-card">
+              <div class="neon-card-head"><h3 class="neon-card-title">Canais que mais geram leads</h3><span class="neon-badge-pink">Volume e participação</span></div>
+              <div class="neon-card-body">
+                <div id="resumoCanais" class="insight-note">Aguardando registros.</div>
+                <div class="neon-chart-box"><canvas id="graficoOrigemLeads"></canvas></div>
+                <div class="insight-note">Este indicador mede leads registrados por origem, não alcance de público ou taxa de conversão. Para medir alcance real, seria necessário registrar também o total de pessoas impactadas por canal.</div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1486,6 +1542,10 @@ Maria Souza	92998765432	Ana	11/12/2026"
           <small>DATA INFORMADA</small>
           <strong id="revData"></strong>
         </div>
+        <div class="summary-item">
+          <small>ORIGEM DO LEAD</small>
+          <strong id="revOrigem"></strong>
+        </div>
 
         <div class="confirm-actions">
           <button class="btn btn-edit" onclick="corrigirDados()">CORRIGIR</button>
@@ -1512,6 +1572,7 @@ Maria Souza	92998765432	Ana	11/12/2026"
                 <th>CONTATO</th>
                 <th>CONSULTOR</th>
                 <th>DATA</th>
+                <th>ORIGEM</th>
               </tr>
             </thead>
             <tbody id="lotePreviewCorpo"></tbody>
@@ -1561,6 +1622,14 @@ Maria Souza	92998765432	Ana	11/12/2026"
           <label for="editData">DATA</label>
           <input type="date" id="editData" />
         </div>
+        <div class="form-group">
+          <label for="editOrigem">ORIGEM DO LEAD</label>
+          <select id="editOrigem">
+            <option value="">Selecione a origem</option>
+            <option>Telemarketing</option><option>Street</option><option>Espontâneo</option>
+            <option>Ação escola</option><option>Leads</option><option>Fachada da escola</option><option>Panfletagem</option>
+          </select>
+        </div>
 
         <div class="confirm-actions">
           <button class="btn btn-visitor" style="margin:0;" onclick="fecharEdicao()">CANCELAR</button>
@@ -1579,6 +1648,9 @@ Maria Souza	92998765432	Ana	11/12/2026"
     let chartHistograma = null;
     let chartPareto = null;
     let chartControleCep = null;
+    let chartConsultorOrigem = null;
+    let chartOrigemLeads = null;
+    const ORIGENS_LEAD = ['Telemarketing', 'Street', 'Espontâneo', 'Ação escola', 'Leads', 'Fachada da escola', 'Panfletagem'];
 
     /* Plugin Chart.js para desenhar valores numéricos acima das barras */
     const pluginValoresNoTopo = {
@@ -1631,12 +1703,33 @@ Maria Souza	92998765432	Ana	11/12/2026"
       return `${agora.toLocaleDateString('pt-BR')} às ${agora.toLocaleTimeString('pt-BR', { hour12: false })}`;
     }
 
+    // Compatibilidade com a API atual: a origem é gravada no campo consultor como metadado,
+    // sem exigir alteração imediata da tabela do banco. A tela sempre exibe apenas o nome.
     function extrairNomeEHora(consultorBruto) {
-      const match = (consultorBruto || '').match(/^(.*?)\s*\[(\d{2}:\d{2}:\d{2})\]$/);
-      if (match) {
-        return { consultorLimpo: match[1].trim(), hora: match[2] };
-      }
-      return { consultorLimpo: (consultorBruto || '').trim(), hora: '' };
+      let bruto = (consultorBruto || '').trim();
+      const horaMatch = bruto.match(/\[(\d{2}:\d{2}:\d{2})\]$/);
+      const hora = horaMatch ? horaMatch[1] : '';
+      bruto = bruto.replace(/\s*\[\d{2}:\d{2}:\d{2}\]$/, '');
+      bruto = bruto.replace(/\s*\[ORIGEM=[^\]]+\]/i, '');
+      return { consultorLimpo: bruto.trim(), hora };
+    }
+
+    function obterOrigemRegistro(item) {
+      if (item && item.origem && ORIGENS_LEAD.includes(item.origem)) return item.origem;
+      const match = String(item?.consultor || '').match(/\[ORIGEM=([^\]]+)\]/i);
+      return match && ORIGENS_LEAD.includes(match[1]) ? match[1] : 'Não informado';
+    }
+
+    function montarConsultorComMetadados(nome, origem, hora) {
+      return `${nome} [ORIGEM=${origem}] [${hora}]`;
+    }
+
+    function obterOrigemSelecionada() {
+      return document.querySelector('input[name="origemLead"]:checked')?.value || '';
+    }
+
+    function definirOrigemSelecionada(origem) {
+      document.querySelectorAll('input[name="origemLead"]').forEach(input => { input.checked = input.value === origem; });
     }
 
     function normalizarDataIso(valor) {
@@ -1751,8 +1844,8 @@ Maria Souza	92998765432	Ana	11/12/2026"
       }
     }
 
-    function validarCampos(leads, consultor, contato, data, alertElement) {
-      if (!leads || !consultor || !contato || !data) {
+    function validarCampos(leads, consultor, contato, data, alertElement, origem = 'legacy') {
+      if (!leads || !consultor || !contato || !data || !origem) {
         alertElement.textContent = 'ATENÇÃO: Existem campos em branco. Preencha todos os campos antes de continuar.';
         alertElement.style.display = 'block';
         return false;
@@ -1779,14 +1872,19 @@ Maria Souza	92998765432	Ana	11/12/2026"
       const consultor = document.getElementById('campoConsultor').value.trim();
       const contato = document.getElementById('campoContato').value.trim();
       const data = document.getElementById('campoData').value;
+      const origem = obterOrigemSelecionada();
       const alertBox = document.getElementById('formAlert');
 
-      if (!validarCampos(leads, consultor, contato, data, alertBox)) return;
+      if (!validarCampos(leads, consultor, contato, data, alertBox, origem)) {
+        if (!origem) { alertBox.textContent = 'ATENÇÃO: Selecione a origem do lead antes de continuar.'; alertBox.style.display = 'block'; }
+        return;
+      }
 
       document.getElementById('revLeads').textContent = leads;
       document.getElementById('revConsultor').textContent = consultor;
       document.getElementById('revContato').textContent = formatarTelefone(contato);
       document.getElementById('revData').textContent = data.split('-').reverse().join('/');
+      document.getElementById('revOrigem').textContent = origem;
 
       document.getElementById('confirmOverlay').style.display = 'flex';
     }
@@ -1802,10 +1900,11 @@ Maria Souza	92998765432	Ana	11/12/2026"
 
       const horaExata = obterHoraAtual();
       const consultorDigitado = document.getElementById('campoConsultor').value.trim();
+      const origem = obterOrigemSelecionada();
 
       const payload = {
         lead_nome: document.getElementById('campoLeads').value.trim(),
-        consultor: `${consultorDigitado} [${horaExata}]`,
+        consultor: montarConsultorComMetadados(consultorDigitado, origem, horaExata),
         contato: document.getElementById('campoContato').value.trim(),
         data_registro: document.getElementById('campoData').value
       };
@@ -1829,6 +1928,7 @@ Maria Souza	92998765432	Ana	11/12/2026"
         document.getElementById('campoConsultor').value = '';
         document.getElementById('campoContato').value = '';
         document.getElementById('campoData').value = '';
+        definirOrigemSelecionada('');
         document.getElementById('confirmOverlay').style.display = 'none';
 
         alert(`Registro armazenado com sucesso às ${horaExata}!`);
@@ -1863,6 +1963,7 @@ Maria Souza	92998765432	Ana	11/12/2026"
         const contato = (partes[1] || '').replace(/\D/g, '');
         const consultor = partes[2] || '';
         const data_registro = normalizarDataIso(partes[3] || '');
+        const origem = partes[4] || 'Não informado';
 
         if (!lead_nome || !consultor || !data_registro) {
           erros.push(`Linha ${idx + 1}: dados incompletos ou data inválida.`);
@@ -1872,7 +1973,8 @@ Maria Souza	92998765432	Ana	11/12/2026"
           erros.push(`Linha ${idx + 1}: contato deve ter 11 dígitos e começar com DDD + 9.`);
           return;
         }
-        validos.push({ lead_nome, contato, consultor, data_registro });
+        if (origem !== 'Não informado' && !ORIGENS_LEAD.includes(origem)) { erros.push(`Linha ${idx + 1}: origem inválida.`); return; }
+        validos.push({ lead_nome, contato, consultor, data_registro, origem });
       });
 
       if (erros.length > 0) {
@@ -1908,6 +2010,7 @@ Maria Souza	92998765432	Ana	11/12/2026"
             const c1 = String(row[1] || '').replace(/\D/g, '');
             const c2 = String(row[2] || '').trim();
             const c3 = normalizarDataIso(row[3]);
+            const c4 = String(row[4] || 'Não informado').trim();
 
             if (idx === 0 && c0.toUpperCase() === 'LEADS') return;
 
@@ -1919,7 +2022,8 @@ Maria Souza	92998765432	Ana	11/12/2026"
               erros.push(`Linha ${idx + 1}: contato inválido (exige 11 dígitos com 9).`);
               return;
             }
-            validos.push({ lead_nome: c0, contato: c1, consultor: c2, data_registro: c3 });
+            if (c4 !== 'Não informado' && !ORIGENS_LEAD.includes(c4)) { erros.push(`Linha ${idx + 1}: origem inválida.`); return; }
+            validos.push({ lead_nome: c0, contato: c1, consultor: c2, data_registro: c3, origem: c4 });
           });
 
           if (erros.length > 0) {
@@ -1959,6 +2063,7 @@ Maria Souza	92998765432	Ana	11/12/2026"
           <td>${formatarTelefone(item.contato)}</td>
           <td>${item.consultor}</td>
           <td>${item.data_registro.split('-').reverse().join('/')}</td>
+          <td>${item.origem || 'Não informado'}</td>
         </tr>
       `).join('');
 
@@ -1990,7 +2095,7 @@ Maria Souza	92998765432	Ana	11/12/2026"
             },
             body: JSON.stringify({
               lead_nome: item.lead_nome,
-              consultor: `${item.consultor} [${horaExata}]`,
+              consultor: montarConsultorComMetadados(item.consultor, item.origem || 'Não informado', horaExata),
               contato: item.contato,
               data_registro: item.data_registro
             })
@@ -2040,6 +2145,13 @@ Maria Souza	92998765432	Ana	11/12/2026"
 
       const ordenados = Array.from(nomesSet).sort((a, b) => a.localeCompare(b, 'pt-BR'));
       const sel = document.getElementById('histConsultor');
+      const selOrigem = document.getElementById('origemConsultorFiltro');
+      const atualOrigem = selOrigem?.value || '';
+      if (selOrigem) {
+        selOrigem.innerHTML = '<option value="">Todos os consultores</option>';
+        ordenados.forEach(nome => { const opt = document.createElement('option'); opt.value = nome; opt.textContent = nome; selOrigem.appendChild(opt); });
+        if (ordenados.includes(atualOrigem)) selOrigem.value = atualOrigem;
+      }
       if (!sel) return;
       const atual = sel.value;
       sel.innerHTML = '<option value="">Todos</option>';
@@ -2088,7 +2200,7 @@ Maria Souza	92998765432	Ana	11/12/2026"
       contador.textContent = `Registros exibidos: ${filtrados.length} de ${registrosCache.length}`;
 
       if (filtrados.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; font-weight:bold; padding: 20px;">Nenhum registro encontrado.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; font-weight:bold; padding: 20px;">Nenhum registro encontrado.</td></tr>`;
         return;
       }
 
@@ -2112,6 +2224,7 @@ Maria Souza	92998765432	Ana	11/12/2026"
           <td>${formatarTelefone(item.contato)}</td>
           <td>${consultorLimpo}</td>
           <td>${dataBr}${horaExibicao}</td>
+          <td>${obterOrigemRegistro(item)}</td>
           ${acaoHtml}
         `;
         tbody.appendChild(tr);
@@ -2299,6 +2412,69 @@ Maria Souza	92998765432	Ana	11/12/2026"
 
       atualizarMetricasQualidade(valoresDias);
       renderizarGraficoControleCep(labelsDias, valoresDias);
+
+      // 6. INDICADORES PERCENTUAIS E ANÁLISE DAS ORIGENS
+      const totalPeriodo = basePeriodo.length;
+      const identificados = basePeriodo.filter(r => obterOrigemRegistro(r) !== 'Não informado').length;
+      const cobertura = totalPeriodo ? (identificados / totalPeriodo) * 100 : 0;
+      const mapaOrigem = Object.fromEntries(ORIGENS_LEAD.map(o => [o, 0]));
+      basePeriodo.forEach(r => { const o = obterOrigemRegistro(r); if (mapaOrigem[o] !== undefined) mapaOrigem[o]++; });
+      const origensOrdenadas = ORIGENS_LEAD.map(nome => ({ nome, qtd: mapaOrigem[nome] })).sort((a,b) => b.qtd-a.qtd);
+      const canalLider = origensOrdenadas[0];
+      const consultoresAtivos = new Set(basePeriodo.map(r => extrairNomeEHora(r.consultor).consultorLimpo).filter(Boolean));
+      document.getElementById('dashOrigemCobertura').textContent = `${cobertura.toFixed(1).replace('.', ',')}%`;
+      document.getElementById('dashCanalLiderPct').textContent = `${totalPeriodo ? (canalLider.qtd / totalPeriodo * 100).toFixed(1).replace('.', ',') : '0,0'}%`;
+      document.getElementById('dashCanalLiderNome').textContent = canalLider.qtd ? `${canalLider.nome} • ${canalLider.qtd} lead(s)` : 'Ainda sem dados.';
+      document.getElementById('dashQtdConsultores').textContent = consultoresAtivos.size;
+      document.getElementById('dashMediaConsultor').textContent = consultoresAtivos.size ? (totalPeriodo / consultoresAtivos.size).toFixed(1).replace('.', ',') : '0,0';
+      renderizarGraficoOrigemLeads(origensOrdenadas, totalPeriodo);
+
+      const consultorSelecionado = document.getElementById('origemConsultorFiltro').value;
+      const origemIni = document.getElementById('origemDataInicio').value;
+      const origemFim = document.getElementById('origemDataFim').value;
+      const dadosOrigem = filtrarIntervalo(basePeriodo, origemIni, origemFim, consultorSelecionado);
+      renderizarGraficoConsultorOrigem(dadosOrigem, consultorSelecionado);
+    }
+
+    function resetarAnaliseOrigem() {
+      document.getElementById('origemConsultorFiltro').value = '';
+      document.getElementById('origemDataInicio').value = '';
+      document.getElementById('origemDataFim').value = '';
+      atualizarDashboard();
+    }
+
+    function renderizarGraficoOrigemLeads(origens, total) {
+      const ctx = document.getElementById('graficoOrigemLeads').getContext('2d');
+      if (chartOrigemLeads) chartOrigemLeads.destroy();
+      const melhor = origens.find(x => x.qtd > 0);
+      const pior = origens[origens.length - 1];
+      document.getElementById('resumoCanais').textContent = total
+        ? `Maior geração: ${melhor?.nome || '—'} (${melhor?.qtd || 0} leads; ${((melhor?.qtd || 0) / total * 100).toFixed(1)}%). Menor geração: ${pior?.nome || '—'} (${pior?.qtd || 0} leads; ${((pior?.qtd || 0) / total * 100).toFixed(1)}%).`
+        : 'Ainda não há leads no período selecionado.';
+      chartOrigemLeads = new Chart(ctx, {
+        type: 'bar',
+        data: { labels: origens.map(o => o.nome), datasets: [{ label: 'Leads por origem', data: origens.map(o => o.qtd), backgroundColor: origens.map((o,i) => i === 0 && o.qtd ? '#00FF94' : '#00F0FF'), borderRadius: 4, maxBarThickness: 42 }] },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { right: 24 } }, plugins: {
+          legend: { labels: { color: '#F1F5F9' } },
+          tooltip: { callbacks: { label: c => `${c.raw} leads • ${total ? (c.raw / total * 100).toFixed(1) : '0.0'}% do total` } }
+        }, scales: { x: { beginAtZero: true, ticks: { color: '#94A3B8', precision: 0 }, grid: { color: 'rgba(148,163,184,.14)' } }, y: { ticks: { color: '#F1F5F9' }, grid: { display: false } } } }
+      });
+    }
+
+    function renderizarGraficoConsultorOrigem(lista, consultorSelecionado) {
+      const ctx = document.getElementById('graficoConsultorOrigem').getContext('2d');
+      if (chartConsultorOrigem) chartConsultorOrigem.destroy();
+      const contagem = Object.fromEntries(ORIGENS_LEAD.map(o => [o, 0]));
+      lista.forEach(r => { const o = obterOrigemRegistro(r); if (contagem[o] !== undefined) contagem[o]++; });
+      const total = Object.values(contagem).reduce((a,b) => a+b, 0);
+      chartConsultorOrigem = new Chart(ctx, {
+        type: 'bar',
+        data: { labels: ORIGENS_LEAD, datasets: [{ label: consultorSelecionado ? `Leads de ${consultorSelecionado}` : 'Leads por origem • todos os consultores', data: ORIGENS_LEAD.map(o => contagem[o]), backgroundColor: '#00F0FF', borderRadius: 4, maxBarThickness: 42 }] },
+        options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 18 } }, plugins: {
+          legend: { labels: { color: '#F1F5F9' } },
+          tooltip: { callbacks: { label: c => `${c.raw} leads • ${total ? (c.raw / total * 100).toFixed(1) : '0.0'}% dos leads com origem identificada` } }
+        }, scales: { x: { ticks: { color: '#F1F5F9', maxRotation: 35, minRotation: 0 }, grid: { display: false } }, y: { beginAtZero: true, ticks: { color: '#94A3B8', precision: 0 }, grid: { color: 'rgba(148,163,184,.14)' } } } }
+      });
     }
 
     function atualizarMetricasQualidade(valores) {
@@ -2585,6 +2761,7 @@ Maria Souza	92998765432	Ana	11/12/2026"
       document.getElementById('editContato').value = item.contato;
       document.getElementById('editConsultor').value = consultorLimpo;
       document.getElementById('editData').value = item.data_registro;
+      document.getElementById('editOrigem').value = obterOrigemRegistro(item) === 'Não informado' ? '' : obterOrigemRegistro(item);
       document.getElementById('editAlert').style.display = 'none';
       document.getElementById('editOverlay').style.display = 'flex';
     }
@@ -2604,9 +2781,10 @@ Maria Souza	92998765432	Ana	11/12/2026"
       const contato = document.getElementById('editContato').value.trim();
       const consultorLimpo = document.getElementById('editConsultor').value.trim();
       const data_registro = document.getElementById('editData').value;
+      const origem = document.getElementById('editOrigem').value;
       const alertBox = document.getElementById('editAlert');
 
-      if (!validarCampos(lead_nome, consultorLimpo, contato, data_registro, alertBox)) return;
+      if (!validarCampos(lead_nome, consultorLimpo, contato, data_registro, alertBox, origem)) return;
 
       const btn = document.getElementById('btnSalvarEdicao');
       btn.disabled = true;
@@ -2622,7 +2800,7 @@ Maria Souza	92998765432	Ana	11/12/2026"
           },
           body: JSON.stringify({
             lead_nome,
-            consultor: `${consultorLimpo} [${horaFinal}]`,
+            consultor: montarConsultorComMetadados(consultorLimpo, origem, horaFinal),
             contato,
             data_registro
           })
@@ -2702,7 +2880,7 @@ Maria Souza	92998765432	Ana	11/12/2026"
       const linhas = [
         [tituloAutomatico],
         [],
-        ['LEADS', 'CONTATO', 'CONSULTOR', 'DATA']
+        ['LEADS', 'CONTATO', 'CONSULTOR', 'DATA', 'ORIGEM']
       ];
 
       dadosParaExportar.forEach(item => {
@@ -2713,17 +2891,19 @@ Maria Souza	92998765432	Ana	11/12/2026"
           item.lead_nome,
           formatarTelefone(item.contato),
           consultorLimpo,
-          `${dataBr}${horaStr}`
+          `${dataBr}${horaStr}`,
+          obterOrigemRegistro(item)
         ]);
       });
 
       const ws = XLSX.utils.aoa_to_sheet(linhas);
-      ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }];
+      ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 4 } }];
       ws['!cols'] = [
         { wch: 34 },
         { wch: 20 },
         { wch: 28 },
-        { wch: 22 }
+        { wch: 22 },
+        { wch: 24 }
       ];
 
       const wb = XLSX.utils.book_new();
