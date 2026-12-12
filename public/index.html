@@ -1299,12 +1299,19 @@
       color:#fff; background:#202b43; font-weight:700; cursor:pointer;
     }
     .excel-columns-list { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
-    .excel-column-option {
-      display:flex; align-items:center; gap:9px; padding:12px;
-      border:1px solid rgba(255,255,255,.12); border-radius:10px;
-      background:rgba(255,255,255,.035); font-size:14px; cursor:pointer;
+    .excel-column-toggle {
+      display:flex; align-items:center; justify-content:space-between; gap:9px; padding:13px 12px;
+      border:1px solid rgba(255,255,255,.16); border-radius:10px;
+      color:#cbd5e1; background:rgba(255,255,255,.035); font-size:13px;
+      font-weight:800; text-align:left; cursor:pointer; min-height:48px;
     }
-    .excel-column-option input { width:18px; height:18px; accent-color:#e50914; }
+    .excel-column-toggle::after { content:"＋"; font-size:18px; color:#94a3b8; }
+    .excel-column-toggle[aria-pressed="true"] {
+      color:#fff; border-color:#ed101b;
+      background:linear-gradient(110deg,rgba(237,16,27,.28),rgba(185,0,11,.16));
+      box-shadow:inset 0 0 0 1px rgba(237,16,27,.18),0 0 12px rgba(229,9,20,.10);
+    }
+    .excel-column-toggle[aria-pressed="true"]::after { content:"✓"; color:#ff525b; }
     .excel-columns-footer { display:flex; gap:10px; justify-content:flex-end; margin-top:19px; }
     .excel-columns-footer .excel-cancel { background:transparent; }
     .excel-columns-footer .excel-confirm {
@@ -3214,7 +3221,7 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
     function abrirSelecaoColunasExcel(selectId) {
       seletorPeriodoExcelAtivo = selectId;
       periodoSelecionadoExcel = document.getElementById(selectId)?.value || 'TODOS';
-      document.querySelectorAll('.excel-col-check').forEach(check => check.checked = true);
+      document.querySelectorAll('.excel-column-toggle').forEach(button => button.setAttribute('aria-pressed', 'true'));
       document.getElementById('excelColumnsModal')?.classList.add('show');
     }
 
@@ -3223,11 +3230,16 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
     }
 
     function marcarColunasExcel(marcar) {
-      document.querySelectorAll('.excel-col-check').forEach(check => check.checked = marcar);
+      document.querySelectorAll('.excel-column-toggle').forEach(button => button.setAttribute('aria-pressed', marcar ? 'true' : 'false'));
+    }
+
+    function alternarColunaExcel(button) {
+      const selecionado = button.getAttribute('aria-pressed') === 'true';
+      button.setAttribute('aria-pressed', selecionado ? 'false' : 'true');
     }
 
     function confirmarExportacaoExcel() {
-      const colunasSelecionadas = Array.from(document.querySelectorAll('.excel-col-check:checked')).map(check => check.value);
+      const colunasSelecionadas = Array.from(document.querySelectorAll('.excel-column-toggle[aria-pressed="true"]')).map(button => button.dataset.col);
       if (colunasSelecionadas.length === 0) {
         alert('Selecione pelo menos uma coluna para gerar o Excel.');
         return;
@@ -3344,12 +3356,12 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
         <button type="button" onclick="marcarColunasExcel(false)">Selecionar nenhum</button>
       </div>
       <div class="excel-columns-list">
-        <label class="excel-column-option"><input type="checkbox" class="excel-col-check" value="lead_nome" checked> LEADS</label>
-        <label class="excel-column-option"><input type="checkbox" class="excel-col-check" value="contato" checked> CONTATO</label>
-        <label class="excel-column-option"><input type="checkbox" class="excel-col-check" value="consultor" checked> CONSULTOR</label>
-        <label class="excel-column-option"><input type="checkbox" class="excel-col-check" value="data" checked> DATA</label>
-        <label class="excel-column-option"><input type="checkbox" class="excel-col-check" value="origem" checked> ORIGEM</label>
-        <label class="excel-column-option"><input type="checkbox" class="excel-col-check" value="status_matricula" checked> STATUS DA MATRÍCULA</label>
+        <button type="button" class="excel-column-toggle" data-col="lead_nome" aria-pressed="true" onclick="alternarColunaExcel(this)">LEADS</button>
+        <button type="button" class="excel-column-toggle" data-col="contato" aria-pressed="true" onclick="alternarColunaExcel(this)">CONTATO</button>
+        <button type="button" class="excel-column-toggle" data-col="consultor" aria-pressed="true" onclick="alternarColunaExcel(this)">CONSULTOR</button>
+        <button type="button" class="excel-column-toggle" data-col="data" aria-pressed="true" onclick="alternarColunaExcel(this)">DATA</button>
+        <button type="button" class="excel-column-toggle" data-col="origem" aria-pressed="true" onclick="alternarColunaExcel(this)">ORIGEM</button>
+        <button type="button" class="excel-column-toggle" data-col="status_matricula" aria-pressed="true" onclick="alternarColunaExcel(this)">STATUS DA MATRÍCULA</button>
       </div>
       <div class="excel-columns-footer">
         <button type="button" class="excel-cancel" onclick="fecharSelecaoColunasExcel()">Cancelar</button>
