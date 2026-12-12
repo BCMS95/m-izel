@@ -1236,6 +1236,37 @@
       *,*::before,*::after { scroll-behavior:auto !important; transition-duration:.01ms !important; }
     }
 
+
+    /* CONTROLE DE MATRÍCULAS — PAINEL DE DESTAQUE */
+    .matricula-overview {
+      background: linear-gradient(120deg, #160b12 0%, #111a2e 52%, #0b1425 100%);
+      border: 1px solid rgba(255,255,255,.12);
+      border-left: 5px solid #E31B23;
+      border-radius: 14px;
+      padding: 18px;
+      margin: 18px 0;
+      box-shadow: 0 10px 28px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.04);
+    }
+    .matricula-overview-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+    .matricula-overview-title { color:#fff; font-size:1rem; font-weight:800; letter-spacing:.8px; margin:0; }
+    .matricula-overview-subtitle { color:#aab5c7; font-size:.78rem; margin-top:5px; }
+    .matricula-period-tag { color:#fff; background:rgba(227,27,35,.18); border:1px solid rgba(227,27,35,.5); border-radius:20px; padding:6px 10px; font-size:.7rem; font-weight:700; }
+    .matricula-kpis { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .matricula-kpi { position:relative; overflow:hidden; background:rgba(5,10,20,.68); border:1px solid rgba(255,255,255,.10); border-radius:11px; padding:16px; }
+    .matricula-kpi.realizadas { border-top:3px solid #00D084; }
+    .matricula-kpi.pendentes { border-top:3px solid #F5B942; }
+    .matricula-kpi-label { color:#b9c4d5; font-size:.72rem; font-weight:800; letter-spacing:.7px; }
+    .matricula-kpi-value { color:#fff; font-size:clamp(2rem,5vw,2.65rem); line-height:1.15; font-weight:900; margin:7px 0 3px; }
+    .matricula-kpi.realizadas .matricula-kpi-value { color:#00E69A; }
+    .matricula-kpi.pendentes .matricula-kpi-value { color:#FFC857; }
+    .matricula-kpi-note { color:#9aa8bc; font-size:.75rem; }
+    .matricula-progress-wrap { margin-top:16px; }
+    .matricula-progress-meta { display:flex; justify-content:space-between; gap:10px; color:#d5deeb; font-size:.78rem; font-weight:700; margin-bottom:8px; }
+    .matricula-progress-track { width:100%; height:12px; overflow:hidden; background:#273247; border-radius:30px; box-shadow:inset 0 1px 3px rgba(0,0,0,.45); }
+    .matricula-progress-fill { width:0%; height:100%; background:linear-gradient(90deg,#00A96B,#00E69A); border-radius:30px; transition:width .55s ease; box-shadow:0 0 14px rgba(0,230,154,.38); }
+    .matricula-progress-foot { color:#9aa8bc; font-size:.72rem; margin-top:7px; }
+    @media(max-width:560px) { .matricula-overview { padding:14px; } .matricula-kpis { gap:8px; } .matricula-kpi { padding:12px 10px; } .matricula-kpi-label { font-size:.65rem; } }
+
   </style>
 </head>
 <body>
@@ -1522,6 +1553,34 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
             </div>
           </div>
 
+          <!-- CONTROLE DE MATRÍCULAS: VISÃO DESTACADA -->
+          <section class="matricula-overview" aria-label="Resumo de matrículas">
+            <div class="matricula-overview-head">
+              <div>
+                <h3 class="matricula-overview-title">CONTROLE DE MATRÍCULAS</h3>
+                <div class="matricula-overview-subtitle">Acompanhamento das confirmações dos leads no período selecionado.</div>
+              </div>
+              <span class="matricula-period-tag" id="dashMatriculaPeriodo">TODOS OS PERÍODOS</span>
+            </div>
+            <div class="matricula-kpis">
+              <div class="matricula-kpi realizadas">
+                <div class="matricula-kpi-label">MATRÍCULAS REALIZADAS</div>
+                <div class="matricula-kpi-value" id="dashMatriculas">0</div>
+                <div class="matricula-kpi-note" id="dashMatriculasPct">0% dos leads no período.</div>
+              </div>
+              <div class="matricula-kpi pendentes">
+                <div class="matricula-kpi-label">MATRÍCULAS PENDENTES</div>
+                <div class="matricula-kpi-value" id="dashPendentes">0</div>
+                <div class="matricula-kpi-note">Leads aguardando confirmação.</div>
+              </div>
+            </div>
+            <div class="matricula-progress-wrap">
+              <div class="matricula-progress-meta"><span>CONVERSÃO EM MATRÍCULAS</span><strong id="dashMatriculaConversao">0%</strong></div>
+              <div class="matricula-progress-track"><div class="matricula-progress-fill" id="dashMatriculaBarra"></div></div>
+              <div class="matricula-progress-foot" id="dashMatriculaTotal">0 leads considerados neste período.</div>
+            </div>
+          </section>
+
           <!-- FAIXA DE INDICADORES DA QUALIDADE (CEP / ESTABILIDADE) -->
           <div class="quality-strip">
             <div class="quality-kpi">
@@ -1551,8 +1610,6 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
             <div class="quality-kpi"><small>PARTICIPAÇÃO DO CANAL LÍDER</small><strong id="dashCanalLiderPct">0%</strong><div class="insight-note" id="dashCanalLiderNome">Ainda sem dados.</div></div>
             <div class="quality-kpi"><small>CONSULTORES NO PERÍODO</small><strong id="dashQtdConsultores">0</strong><div class="insight-note">Consultores com pelo menos um lead.</div></div>
             <div class="quality-kpi"><small>MÉDIA DE LEADS POR CONSULTOR</small><strong id="dashMediaConsultor">0,0</strong><div class="insight-note">Volume médio no período selecionado.</div></div>
-            <div class="quality-kpi" style="border-top-color:var(--neon-green);"><small>MATRÍCULAS REALIZADAS</small><strong id="dashMatriculas" style="color:var(--neon-green);">0</strong><div class="insight-note" id="dashMatriculasPct">0% dos leads no período.</div></div>
-            <div class="quality-kpi" style="border-top-color:var(--neon-amber);"><small>MATRÍCULAS PENDENTES</small><strong id="dashPendentes" style="color:var(--neon-amber);">0</strong><div class="insight-note">Leads aguardando confirmação.</div></div>
           </div>
 
           <!-- LINHA 1: RANKING OURO/PRATA/BRONZE (BARRA VERTICAL) + HISTOGRAMA DE PICOS -->
@@ -2541,6 +2598,14 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
       document.getElementById('dashMatriculas').textContent = totalMatriculas;
       document.getElementById('dashPendentes').textContent = totalPendentes;
       document.getElementById('dashMatriculasPct').textContent = `${percentualMatriculas.toFixed(1).replace('.', ',')}% dos leads no período.`;
+      const barraMatriculas = document.getElementById('dashMatriculaBarra');
+      if (barraMatriculas) barraMatriculas.style.width = `${percentualMatriculas}%`;
+      const conversaoMatriculas = document.getElementById('dashMatriculaConversao');
+      if (conversaoMatriculas) conversaoMatriculas.textContent = `${percentualMatriculas.toFixed(1).replace('.', ',')}%`;
+      const totalMatriculaLabel = document.getElementById('dashMatriculaTotal');
+      if (totalMatriculaLabel) totalMatriculaLabel.textContent = `${basePeriodo.length} lead(s) considerados neste período.`;
+      const periodoMatriculaLabel = document.getElementById('dashMatriculaPeriodo');
+      if (periodoMatriculaLabel) periodoMatriculaLabel.textContent = rotulos[periodoGlobal].toUpperCase();
 
       // 1. DESTAQUE
       const hojeIso = obterDataHojeIso();
