@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "BCMS95 – Sistema de Leads",
+  "short_name": "BCMS95",
+  "description": "Sistema integrado de captação e gestão de leads",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080b14",
+  "theme_color": "#c90012",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icons/bcms95-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/bcms95-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
