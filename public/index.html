@@ -1238,6 +1238,64 @@
       .excel-columns-dialog { padding:18px; }
     }
 
+
+    /* ===== DASHBOARD TÁTICO: GRAFITE, AZUL, VERMELHO E LARANJA ===== */
+    :root {
+      --neon-bg: #171C24;
+      --neon-surface: #202833;
+      --neon-card: #252F3B;
+      --neon-border: #3B4A5D;
+      --neon-cyan: #65A9FF;
+      --neon-green: #F28C28;
+      --neon-pink: #F05252;
+      --neon-amber: #F28C28;
+      --neon-gold: #F28C28;
+      --neon-text: #F4F6F8;
+      --neon-muted: #B8C3D1;
+    }
+    #abaDashboard { background:#171C24 !important; color:#F4F6F8 !important; border-color:#3B4A5D !important; }
+    #abaDashboard .neon-header-row, #abaDashboard .neon-card-head { background:linear-gradient(100deg,#202833,#26364A) !important; border-color:#3B4A5D !important; }
+    #abaDashboard .neon-body { background:#171C24 !important; }
+    #abaDashboard .neon-card, #abaDashboard .neon-hero-card { background:#252F3B !important; border-color:#43546A !important; box-shadow:0 8px 22px rgba(0,0,0,.22) !important; }
+    #abaDashboard .neon-period-bar, #abaDashboard .neon-filters { background:#202833 !important; border-color:#43546A !important; }
+    #abaDashboard .neon-title, #abaDashboard .neon-card-title { color:#F4F6F8 !important; }
+    #abaDashboard .neon-accent-bar { background:#E5484D !important; box-shadow:0 0 10px rgba(229,72,77,.45) !important; }
+    #abaDashboard .neon-period-label, #abaDashboard .neon-kpi-tag { color:#78B5FF !important; }
+    #abaDashboard .neon-kpi-number { color:#FF9B45 !important; text-shadow:0 0 12px rgba(242,140,40,.22) !important; }
+    #abaDashboard .neon-kpi-desc, #abaDashboard .neon-filters label, #abaDashboard .insight-note { color:#C1CBD7 !important; }
+    #abaDashboard .neon-period-select, #abaDashboard .neon-date-inline,
+    #abaDashboard .neon-filters input, #abaDashboard .neon-filters select,
+    #abaDashboard select, #abaDashboard input { background:#141A22 !important; color:#F4F6F8 !important; border:1px solid #52657C !important; }
+    #abaDashboard input::placeholder { color:#AAB6C4 !important; }
+    #abaDashboard .neon-badge-cyan { background:rgba(52,120,246,.18) !important; color:#8FC2FF !important; border-color:#3478F6 !important; }
+    #abaDashboard .neon-badge-pink { background:rgba(229,72,77,.16) !important; color:#FF9699 !important; border-color:#E5484D !important; }
+    #abaDashboard .neon-badge-gold { background:rgba(242,140,40,.16) !important; color:#FFB66F !important; border-color:#F28C28 !important; }
+    #abaDashboard .neon-chart-box { min-width:0; overflow:hidden; padding:4px 2px 2px; }
+    #abaDashboard canvas { max-width:100%; }
+    #abaDashboard button, #abaDashboard .btn-neon-mode, #abaDashboard .btn-neon-reset,
+    #abaDashboard .btn-excel, #abaDashboard .btn-primary, #abaDashboard .btn-secondary-dark {
+      color:#FFFFFF !important; text-shadow:none !important; font-weight:800 !important; border:1px solid transparent !important;
+      background:#2D5FA8 !important; border-color:#477FCB !important; border-radius:7px !important;
+    }
+    #abaDashboard .btn-neon-reset { background:#35465A !important; border-color:#60758D !important; color:#FFFFFF !important; }
+    #abaDashboard .btn-neon-reset:hover, #abaDashboard .btn-neon-mode:hover { background:#3E6595 !important; color:#FFFFFF !important; }
+    #abaDashboard .btn-neon-mode.active { background:#B8323A !important; border-color:#F05252 !important; color:#FFFFFF !important; box-shadow:0 0 0 2px rgba(240,82,82,.18) !important; }
+    #abaDashboard .btn-excel { background:#B8323A !important; border-color:#E5484D !important; }
+    #abaDashboard button:disabled { color:#D5DCE5 !important; background:#46515F !important; border-color:#667487 !important; opacity:1 !important; }
+    /* Contraste mínimo global dos botões: texto claro sobre superfície escura/cromática. */
+    button:not(.tab-btn):not(.btn-del):not(.btn-status):not(.btn-row-edit):not(.btn-logout) {
+      color:#FFFFFF !important;
+      background-color:#2D5FA8 !important;
+      border-color:#477FCB !important;
+      text-shadow:none !important;
+    }
+    button:not(.tab-btn):not(.btn-del):not(.btn-status):not(.btn-row-edit):not(.btn-logout):hover {
+      color:#FFFFFF !important;
+      filter:brightness(1.12);
+    }
+    #abaDashboard .neon-chart-box canvas { display:block; }
+    @media(max-width:600px) { #abaDashboard .neon-body { padding:12px !important; } #abaDashboard .neon-card-body { padding:12px !important; } }
+
   </style>
 <link rel="manifest" href="/manifest.webmanifest" />
   <meta name="theme-color" content="#c90012">
@@ -1836,38 +1894,66 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
     let chartOrigemLeads = null;
     const ORIGENS_LEAD = ['Telemarketing', 'Street', 'Espontâneo', 'Ação escola', 'Leads', 'Fachada da escola', 'Panfletagem'];
 
-    /* Plugin Chart.js para desenhar valores numéricos acima das barras */
+    /* Plugin de valores: respeita a área útil, limites do canvas e colisões entre rótulos. */
     const pluginValoresNoTopo = {
       id: 'pluginValoresNoTopo',
       afterDatasetsDraw(chart) {
-        const { ctx } = chart;
+        const { ctx, chartArea } = chart;
+        if (!chartArea) return;
+        const ocupados = [];
+        const margem = 4;
+        const altura = 16;
+        const larguraTexto = (v) => ctx.measureText(String(v)).width + 10;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(chartArea.left, chartArea.top, chartArea.right - chartArea.left, chartArea.bottom - chartArea.top);
+        ctx.clip();
+        ctx.font = 'bold 11px Arial';
+        ctx.textBaseline = 'middle';
+
         chart.data.datasets.forEach((dataset, datasetIndex) => {
           if (dataset.type === 'line' || dataset.showValue === false) return;
           const meta = chart.getDatasetMeta(datasetIndex);
-          if (!meta || meta.hidden) return;
+          if (!meta || meta.hidden || meta.type !== 'bar') return;
+          meta.data.forEach((bar, index) => {
+            const value = dataset.data[index];
+            if (value === undefined || value === null || Number(value) === 0) return;
+            const props = bar.getProps(['x', 'y', 'base'], true);
+            const horizontal = !!bar.horizontal;
+            const label = String(value);
+            const tw = larguraTexto(label);
+            let x, y, align = 'center';
 
-          ctx.save();
-          ctx.font = 'bold 12px Arial';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'bottom';
+            if (horizontal) {
+              const rightEdge = Math.max(props.x, props.base);
+              x = rightEdge + 6 + tw / 2;
+              y = props.y;
+              if (x + tw / 2 > chartArea.right - margem) {
+                x = Math.min(rightEdge - 6, chartArea.right - margem - tw / 2);
+              }
+            } else {
+              x = props.x;
+              y = props.y - 10;
+              if (y - altura / 2 < chartArea.top + margem) y = props.y + 13;
+              y = Math.max(chartArea.top + altura / 2 + margem, Math.min(chartArea.bottom - altura / 2 - margem, y));
+            }
 
-          meta.data.forEach((barElement, index) => {
-            const val = dataset.data[index];
-            if (val === undefined || val === null || val === 0) return;
-            const { x, y } = barElement.tooltipPosition();
-            ctx.fillStyle = '#070B14';
-            ctx.strokeStyle = '#070B14';
-            ctx.lineWidth = 3;
-            ctx.strokeText(String(val), x, y - 5);
+            x = Math.max(chartArea.left + tw / 2 + margem, Math.min(chartArea.right - tw / 2 - margem, x));
+            const box = { left: x - tw / 2, right: x + tw / 2, top: y - altura / 2, bottom: y + altura / 2 };
+            const colisao = ocupados.some(b => !(box.right + 2 < b.left || box.left - 2 > b.right || box.bottom + 2 < b.top || box.top - 2 > b.bottom));
+            if (colisao) return;
+            ocupados.push(box);
+
+            ctx.fillStyle = 'rgba(20, 27, 38, .94)';
+            ctx.fillRect(box.left, box.top, tw, altura);
             ctx.fillStyle = '#FFFFFF';
-            ctx.fillText(String(val), x, y - 5);
+            ctx.textAlign = align;
+            ctx.fillText(label, x, y);
           });
-
-          ctx.restore();
         });
+        ctx.restore();
       }
     };
-
     Chart.register(pluginValoresNoTopo);
 
     function obterHoraAtual() {
@@ -2664,7 +2750,7 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
         : 'Ainda não há leads no período selecionado.';
       chartOrigemLeads = new Chart(ctx, {
         type: 'bar',
-        data: { labels: origens.map(o => o.nome), datasets: [{ label: 'Leads por origem', data: origens.map(o => o.qtd), backgroundColor: origens.map((o,i) => i === 0 && o.qtd ? '#00FF94' : '#00F0FF'), borderRadius: 4, maxBarThickness: 42 }] },
+        data: { labels: origens.map(o => o.nome), datasets: [{ label: 'Leads por origem', data: origens.map(o => o.qtd), backgroundColor: origens.map((o,i) => i === 0 && o.qtd ? '#F28C28' : '#3478F6'), borderRadius: 4, maxBarThickness: 42 }] },
         options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { right: 24 } }, plugins: {
           legend: { labels: { color: '#F1F5F9' } },
           tooltip: { callbacks: { label: c => `${c.raw} leads • ${total ? (c.raw / total * 100).toFixed(1) : '0.0'}% do total` } }
@@ -2680,8 +2766,8 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
       const total = Object.values(contagem).reduce((a,b) => a+b, 0);
       chartConsultorOrigem = new Chart(ctx, {
         type: 'bar',
-        data: { labels: ORIGENS_LEAD, datasets: [{ label: consultorSelecionado ? `Leads de ${consultorSelecionado}` : 'Leads por origem • todos os consultores', data: ORIGENS_LEAD.map(o => contagem[o]), backgroundColor: '#00F0FF', borderRadius: 4, maxBarThickness: 42 }] },
-        options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 18 } }, plugins: {
+        data: { labels: ORIGENS_LEAD, datasets: [{ label: consultorSelecionado ? `Leads de ${consultorSelecionado}` : 'Leads por origem • todos os consultores', data: ORIGENS_LEAD.map(o => contagem[o]), backgroundColor: '#3478F6', borderRadius: 4, maxBarThickness: 42 }] },
+        options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 30, right: 12, left: 8 } }, plugins: {
           legend: { labels: { color: '#F1F5F9' } },
           tooltip: { callbacks: { label: c => `${c.raw} leads • ${total ? (c.raw / total * 100).toFixed(1) : '0.0'}% dos leads com origem identificada` } }
         }, scales: { x: { ticks: { color: '#F1F5F9', maxRotation: 35, minRotation: 0 }, grid: { display: false } }, y: { beginAtZero: true, ticks: { color: '#94A3B8', precision: 0 }, grid: { color: 'rgba(148,163,184,.14)' } } } }
@@ -2691,13 +2777,13 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
     function renderizarGraficoRankingVertical(arrRank) {
       const ctx = document.getElementById('graficoRankingVertical').getContext('2d');
       if (chartRankingVertical) chartRankingVertical.destroy();
-      const paleta = ['#00F0FF', '#FF2A85', '#00FF94', '#FFB800', '#A78BFA', '#FB7185', '#38BDF8', '#F97316', '#C084FC', '#4ADE80', '#F472B6', '#FACC15'];
+      const paleta = ['#3478F6', '#E5484D', '#F28C28', '#5AA9E6', '#C2413B', '#F5A623', '#1D4ED8', '#FB6A3D', '#7CB8F5', '#D9363E', '#FFB15C', '#244A8F'];
       const cores = arrRank.map((_, i) => paleta[i % paleta.length]);
       chartRankingVertical = new Chart(ctx, {
         type: 'bar',
         data: { labels: arrRank.map(r => r.nome), datasets: [{ label: 'Leads por consultor', data: arrRank.map(r => r.qtd), backgroundColor: cores, borderRadius: 4, maxBarThickness: 46 }] },
         options: {
-          responsive: true, maintainAspectRatio: false, layout: { padding: { top: 20 } },
+          responsive: true, maintainAspectRatio: false, layout: { padding: { top: 30, right: 12, left: 8 } },
           plugins: { legend: { labels: { color: '#F1F5F9', font: { family: 'Arial', weight: 'bold' } } } },
           scales: {
             x: { ticks: { color: '#F1F5F9', font: { family: 'Arial', weight: 'bold' } }, grid: { display: false } },
@@ -2713,7 +2799,7 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
 
       const maxVal = arrHist.reduce((m, item) => Math.max(m, item.qtd), 0);
       const cores = arrHist.map(item =>
-        item.qtd === maxVal && maxVal > 0 ? '#00FF94' : '#00F0FF'
+        item.qtd === maxVal && maxVal > 0 ? '#F28C28' : '#3478F6'
       );
 
       chartHistograma = new Chart(ctx, {
@@ -2732,7 +2818,7 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { top: 20 } },
+          layout: { padding: { top: 30, right: 12, left: 8 } },
           plugins: {
             legend: {
               labels: { color: '#F1F5F9', font: { family: 'Arial', weight: 'bold' } }
@@ -2764,7 +2850,7 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
       const agrupWrap = document.getElementById('paretoAgrupamentoWrap');
       if (agrupWrap) agrupWrap.style.display = tipo === 'histograma' ? 'none' : '';
       const descricao = document.getElementById('paretoDescricao');
-      const paleta = ['#00F0FF', '#FF2A85', '#00FF94', '#FFB800', '#A78BFA', '#FB7185', '#38BDF8', '#F97316', '#C084FC', '#4ADE80', '#F472B6', '#FACC15'];
+      const paleta = ['#3478F6', '#E5484D', '#F28C28', '#5AA9E6', '#C2413B', '#F5A623', '#1D4ED8', '#FB6A3D', '#7CB8F5', '#D9363E', '#FFB15C', '#244A8F'];
       const base = consultor ? basePeriodo.filter(r => (extrairNomeEHora(r.consultor).consultorLimpo || 'Sem Consultor') === consultor) : basePeriodo;
       const agrupar = (lista, modo) => {
         const mapa = new Map();
@@ -2782,7 +2868,7 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
       let config;
       if (tipo === 'histograma') {
         const volumes = agrupar(base, 'CONSULTOR').map(x => x.qtd);
-        if (!volumes.length) { config = { labels: [], datasets: [{ label: 'Frequência', data: [], backgroundColor: '#00F0FF' }] }; }
+        if (!volumes.length) { config = { labels: [], datasets: [{ label: 'Frequência', data: [], backgroundColor: '#3478F6' }] }; }
         else {
           const minimo = Math.min(...volumes), maximo = Math.max(...volumes);
           const classes = Math.max(1, Math.ceil(Math.sqrt(volumes.length)));
@@ -2813,7 +2899,7 @@ Maria Souza	92998765432	Ana	11/12/2026	Street"
       chartPareto = new Chart(ctx, {
         type: 'bar', data: config,
         options: {
-          responsive: true, maintainAspectRatio: false, layout: { padding: { top: 18 } },
+          responsive: true, maintainAspectRatio: false, layout: { padding: { top: 30, right: 12, left: 8 } },
           plugins: { legend: { display: true, labels: { color: '#F1F5F9', font: { family: 'Arial', weight: 'bold' }, boxWidth: 12 } } },
           scales: {
             x: { stacked: empilhado, ticks: { color: '#F1F5F9', font: { family: 'Arial', weight: 'bold' } }, grid: { display: false } },
